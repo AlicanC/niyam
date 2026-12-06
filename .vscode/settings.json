@@ -23,7 +23,11 @@
   "prettier.enable": false,
   "oxc.enable.oxfmt": true,
   "oxc.enable.oxlint": true,
-  // Match `pnpm lint`, which runs oxlint with type-aware rules.
+  // TypeScript language features come from tsrs (the Rust port of TypeScript 7) at the version in the lockfile.
+  // Needs the "TypeScript (Native Preview)" extension; VS Code asks once before running the workspace SDK.
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/tsrs/tsdk",
+  // Match `pnpm lint`, which runs oxlint with type-aware rules (on tsrs-lint, found through oxlint).
   "oxc.typeAware": true,
   // On save, apply oxlint's safe fixes (same as `pnpm lint:fix`); format-on-save runs after.
   // "explicit" skips auto-saves, so code isn't rewritten mid-typing.

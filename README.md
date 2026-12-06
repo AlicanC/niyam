@@ -30,15 +30,19 @@ Requires Node 24+ and pnpm 12.
 ```sh
 pnpm install
 pnpm check      # fmt:check + lint + typecheck + test
-pnpm build      # tsc -b (project references)
+pnpm build      # tsrs -b (project references)
 pnpm test       # jest (all packages + e2e)
 pnpm test:e2e   # only the scenarios in tests/e2e
-pnpm lint       # oxlint, type-aware (via oxlint-tsgolint)
+pnpm lint       # oxlint, type-aware (on tsrs-lint)
 pnpm fmt        # oxfmt
 ```
 
-Open the repo in VS Code and install the recommended oxc extension: it formats every file type
-oxfmt supports on save, and shows type-aware lint results inline.
+TypeScript tooling runs on [tsrs](https://github.com/oxc-project/tsrs), the Rust port of TypeScript 7: `tsrs` compiles
+and typechecks, oxlint's type-aware rules run on `tsrs-lint`, and VS Code's language server is tsrs. There is no
+`typescript` package.
+
+Open the repo in VS Code and install the recommended extensions: oxc formats every file type oxfmt supports and
+applies safe lint fixes on save; TypeScript (Native Preview) runs the tsrs language server from `node_modules`.
 
 ### Adding a package
 

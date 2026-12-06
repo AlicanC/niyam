@@ -7,3 +7,7 @@ packages:
 allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
+# tsrs ships TypeScript 7 RCs and fixes faster than pnpm's minimum release age; its native binaries are @tsrs/*.
+minimumReleaseAgeExclude:
+  - tsrs
+  - "@tsrs/*"

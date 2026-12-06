@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -b",
-    "typecheck": "tsc -b",
+    "build": "tsrs -b --fast",
+    "typecheck": "tsrs -b --fast",
     "lint": "oxlint --type-aware --deny-warnings",
     "lint:fix": "oxlint --type-aware --fix",
     "fmt": "oxfmt",
@@ -23,8 +23,7 @@
     "jest": "^30.5.2",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "typescript": "7.0.2"
+    "tsrs": "7.1.0-rc.1"
   },
   "engines": {
     "node": ">=24"

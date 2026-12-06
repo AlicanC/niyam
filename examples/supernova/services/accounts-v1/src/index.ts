@@ -11,7 +11,7 @@ import {
   r,
   type Service,
 } from "@niyam/core";
-import { Organization, Release, supernovaCore, User } from "@supernova/core-v1";
+import { Organization, OrganizationMember, Release, supernovaCore, User } from "@supernova/core-v1";
 
 export const updateProfile = defineAction("accounts.profile.update", {
   description: "Change the acting user's display name or avatar.",
@@ -58,13 +58,30 @@ export const organizationCreated = defineEvent("accounts.organization.created", 
   { since: Release.Launch },
 );
 
-export const addMember = defineAction("accounts.organization.member.add", {
-  description: "Add a user to the organization being acted as.",
-}).version(
-  1,
-  { input: r.object({ userId: r.string({ minLength: 1 }) }), output: r.object({}) },
-  { since: Release.Launch },
-);
+/**
+ * Add a user to the organization being acted as. v2 (Spring) takes a typed user reference
+ * instead of a bare id, which needs a hand-written migration, and an optional role.
+ */
+export const addMember = defineAction("accounts.organization.member.add")
+  .version(
+    1,
+    { input: r.object({ userId: r.string({ minLength: 1 }) }), output: r.object({}) },
+    { since: Release.Launch },
+  )
+  .version(
+    2,
+    {
+      input: r.object({ member: User.ref(), role: r.enum(["admin", "member"]).default("member") }),
+      output: r.object({}),
+    },
+    {
+      since: Release.Spring,
+      input: {
+        up: ({ userId }) => ({ member: { kind: User.name, id: userId } }),
+        down: ({ member }) => ({ userId: member.id }),
+      },
+    },
+  );
 
 export const memberAdded = defineEvent("accounts.organization.member.added", {
   source: Organization,
@@ -94,12 +111,11 @@ function requireKind(ref: ActorRefValue, kind: { readonly name: string }, what: 
 
 export interface Accounts {
   readonly service: Service;
-  isMember(organizationId: string, userId: string): boolean;
 }
 
 export function createAccountsService(): Accounts {
   const profiles = new Map<string, { displayName: string; avatarUrl?: string }>();
-  const organizations = new Map<string, { name: string; members: Set<string> }>();
+  const organizations = new Map<string, { name: string }>();
 
   const service = defineService({
     module: accountsModule,
@@ -112,10 +128,19 @@ export function createAccountsService(): Accounts {
         return profile;
       }),
       handle(createOrganization, (input, ctx) => {
-        if (organizations.has(input.slug))
+        if (organizations.has(input.slug)) {
           throw new Error(`organization ${input.slug} already exists`);
-        organizations.set(input.slug, { name: input.name, members: new Set([ctx.initiator.id]) });
+        }
+        organizations.set(input.slug, { name: input.name });
         const organization = actor(Organization, input.slug);
+        ctx.relate(
+          OrganizationMember,
+          Organization.refTo(input.slug),
+          User.refTo(ctx.initiator.id),
+          {
+            role: "owner",
+          },
+        );
         ctx.emit(organizationCreated, {
           organization,
           name: input.name,
@@ -125,17 +150,25 @@ export function createAccountsService(): Accounts {
         return { organization };
       }),
       handle(addMember, (input, ctx) => {
-        const organizationId = requireKind(ctx.actor, Organization, "adding a member");
-        organizations.get(organizationId)?.members.add(input.userId);
-        ctx.emit(memberAdded, { organization: ctx.actor, member: actor(User, input.userId) });
+        const organization = Organization.refTo(
+          requireKind(ctx.actor, Organization, "adding a member"),
+        );
+        const role = ctx.related(
+          OrganizationMember,
+          organization,
+          User.refTo(ctx.initiator.id),
+        )?.role;
+        if (role !== "owner" && role !== "admin") {
+          throw new NotPermittedError(
+            `${ctx.initiator.id} may not manage members of ${organization.id}`,
+          );
+        }
+        ctx.relate(OrganizationMember, organization, input.member, { role: input.role });
+        ctx.emit(memberAdded, { organization: ctx.actor, member: actor(User, input.member.id) });
         return {};
       }),
     ],
   });
 
-  return {
-    service,
-    isMember: (organizationId, userId) =>
-      organizations.get(organizationId)?.members.has(userId) === true,
-  };
+  return { service };
 }

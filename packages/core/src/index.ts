@@ -4,10 +4,13 @@ export {
   type ActionVersionOptions,
   type AnyAction,
   type AnyEvent,
+  type AnyRelation,
   defineAction,
   defineActor,
   defineCredential,
   defineEvent,
+  defineInverse,
+  defineRelation,
   defineResource,
   defineType,
   type Definition,
@@ -17,6 +20,7 @@ export {
   type OutputOf,
   type ParsedInputOf,
   type PayloadOf,
+  type RelationMeta,
   type ResourceMeta,
 } from "./definitions.js";
 export { DefinitionError, NotPermittedError, VersionUnavailableError } from "./errors.js";
@@ -35,6 +39,7 @@ export {
   sameActor,
 } from "./model.js";
 export { defineModule, type Module } from "./module.js";
+export type { Edge } from "./relations.js";
 export {
   type ActionContext,
   type ActionHandler,
@@ -46,6 +51,7 @@ export {
   type HandlerRegistration,
   Platform,
   type PlatformSpec,
+  type RelationReader,
   type Service,
   type VersionSelection,
 } from "./platform.js";

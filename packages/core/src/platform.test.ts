@@ -7,8 +7,10 @@ import {
   defineActor,
   DefinitionError,
   defineEvent,
+  defineInverse,
   defineModule,
   definePlatform,
+  defineRelation,
   defineService,
   defineType,
   type EventEnvelope,
@@ -16,17 +18,20 @@ import {
   niyamCore,
   NotPermittedError,
   r,
+  SchemaError,
   VersionUnavailableError,
 } from "./index.js";
 
-const Person = defineActor("test.person", { human: true }).version(
+const Person = defineActor("test.person", { human: true, id: r.string({ minLength: 2 }) }).version(
   1,
   r.object({ name: r.string() }),
   {
     since: "r1",
   },
 );
-const Robot = defineActor("test.robot", { human: false }).version(1, r.object({}), { since: "r1" });
+const Robot = defineActor("test.robot", { human: false, id: r.string() }).version(1, r.object({}), {
+  since: "r1",
+});
 
 const greet = defineAction("test.greet")
   .version(
@@ -51,10 +56,32 @@ const greeted = defineEvent("test.greeted")
 
 const draft = defineEvent("test.draft").version(1, r.object({}));
 
+const follows = defineRelation("test.follows", { from: Person, to: Person })
+  .version(1, r.object({ notify: r.boolean() }), { since: "r2" })
+  .version(2, r.object({ notify: r.boolean(), muted: r.boolean().default(false) }), {
+    since: "r2",
+  });
+
+const follow = defineAction("test.follow").version(
+  1,
+  {
+    input: r.object({
+      target: Person.ref(),
+      unfollow: r.boolean().default(false),
+      fail: r.boolean().default(false),
+      viaInverse: r.boolean().default(false),
+    }),
+    output: r.object({}),
+  },
+  { since: "r2" },
+);
+
+const followedBy = defineInverse("test.followed_by", follows);
+
 const testModule = defineModule({
   name: "test",
   imports: [niyamCore],
-  definitions: [Person, Robot, greet, greeted, draft],
+  definitions: [Person, Robot, greet, greeted, draft, follows, followedBy, follow],
 });
 
 const service = defineService({
@@ -64,6 +91,14 @@ const service = defineService({
       const text = `hello ${input.name}${input.excited ? "!" : ""}`;
       ctx.emit(greeted, { text, by: ctx.attributedTo, loud: input.excited });
       return { text, length: text.length };
+    }),
+    handle(follow, (input, ctx) => {
+      const me = Person.refTo(ctx.actor.id);
+      if (input.unfollow) ctx.unrelate(follows, me, input.target);
+      else if (input.viaInverse) ctx.relate(followedBy, input.target, me, { notify: false });
+      else ctx.relate(follows, me, input.target, { notify: true });
+      if (input.fail) throw new Error("rolled back");
+      return {};
     }),
   ],
 });
@@ -181,11 +216,20 @@ describe("lock", () => {
     const lock = createLock(createPlatform());
     expect(Object.keys(lock.definitions)).toEqual([
       "niyam.ActorRef",
+      "test.follow",
+      "test.followed_by",
+      "test.follows",
       "test.greet",
       "test.greeted",
       "test.person",
       "test.robot",
     ]);
+    expect(lock.definitions["test.person"]?.id).toEqual({ kind: "string", minLength: 2 });
+    expect(lock.definitions["test.follows"]).toMatchObject({
+      from: "test.person",
+      to: "test.person",
+    });
+    expect(lock.definitions["test.followed_by"]).toMatchObject({ inverseOf: "test.follows" });
     expect(lock.releases["r1"]).toEqual({
       "test.greet": 1,
       "test.greeted": 1,
@@ -201,10 +245,136 @@ describe("lock", () => {
     if (greetV1 !== undefined) Object.assign(greetV1, { input: { kind: "unknown" } });
     const { r2: _r2, ...olderReleases } = lock.releases;
 
-    expect(compareLock(edited, lock).violations).toEqual(["test.greet v1 was changed"]);
+    Object.assign(edited.definitions["test.person"] ?? {}, { id: { kind: "string" } });
+    expect(compareLock(edited, lock).violations).toEqual([
+      "test.greet v1 was changed",
+      "test.person id was changed",
+    ]);
     expect(compareLock({ ...lock, releases: olderReleases }, lock)).toEqual({
       violations: [],
       additions: ["release r2"],
     });
+  });
+});
+
+describe("relations", () => {
+  const bob = Person.refTo("bob");
+  const me = Person.refTo("alice");
+
+  it("stores edges written by successful actions", async () => {
+    const platform = createPlatform();
+    await platform.perform(follow, { target: bob }, { principal });
+
+    expect(platform.related(follows, me, bob)).toEqual({ notify: true, muted: false });
+    expect(platform.related(follows, bob, me)).toBeUndefined();
+    expect(platform.edges(follows, { to: bob })).toEqual([
+      {
+        relation: "test.follows",
+        from: me,
+        to: bob,
+        version: 2,
+        data: { notify: true, muted: false },
+      },
+    ]);
+
+    await platform.perform(follow, { target: bob, unfollow: true }, { principal });
+    expect(platform.edges(follows)).toEqual([]);
+  });
+
+  it("reads edge data in older versions", async () => {
+    const platform = createPlatform();
+    await platform.perform(follow, { target: bob }, { principal });
+    expect(platform.related(follows, me, bob, { version: 1 })).toEqual({ notify: true });
+  });
+
+  it("discards writes from failed actions", async () => {
+    const platform = createPlatform();
+    await expect(
+      platform.perform(follow, { target: bob, fail: true }, { principal }),
+    ).rejects.toThrow("rolled back");
+    expect(platform.edges(follows)).toEqual([]);
+  });
+
+  it("validates endpoints against the relation's entities", () => {
+    const platform = createPlatform();
+    // @ts-expect-error -- robots are not people
+    expect(() => platform.related(follows, me, { kind: "test.robot", id: "r2d2" })).toThrow(
+      SchemaError,
+    );
+    expect(() => platform.related(follows, me, { kind: "test.person", id: "b" })).toThrow(
+      SchemaError,
+    );
+  });
+
+  it("requires relation endpoints and entity refs to be in scope", () => {
+    expect(() => defineModule({ name: "orphan", definitions: [follows] })).toThrow(
+      /test.follows \(from\) references entity test.person, which is neither defined/,
+    );
+    const pinned = defineEvent("test.pinned").version(1, r.object({ who: Person.ref() }));
+    expect(() => defineModule({ name: "orphan", definitions: [pinned] })).toThrow(
+      /references entity test.person/,
+    );
+  });
+});
+
+describe("inverse relations", () => {
+  const bob = Person.refTo("bob");
+  const me = Person.refTo("alice");
+
+  it("reads the forward relation's edges reversed", async () => {
+    const platform = createPlatform();
+    await platform.perform(follow, { target: bob }, { principal });
+
+    expect(platform.related(followedBy, bob, me)).toEqual({ notify: true, muted: false });
+    expect(platform.related(followedBy, me, bob)).toBeUndefined();
+    expect(platform.edges(followedBy, { from: bob })).toEqual([
+      {
+        relation: "test.followed_by",
+        from: bob,
+        to: me,
+        version: 2,
+        data: { notify: true, muted: false },
+      },
+    ]);
+    expect(platform.related(followedBy, bob, me, { version: 1 })).toEqual({ notify: true });
+  });
+
+  it("writes through to the same edges", async () => {
+    const platform = createPlatform();
+    await platform.perform(follow, { target: bob, viaInverse: true }, { principal });
+
+    expect(platform.related(follows, me, bob)).toEqual({ notify: false, muted: false });
+    expect(platform.edges(follows)).toHaveLength(1);
+    await platform.perform(follow, { target: bob, unfollow: true }, { principal });
+    expect(platform.edges(followedBy)).toEqual([]);
+  });
+
+  it("shares the forward relation's versions and releases", () => {
+    expect(followedBy.latest).toBe(2);
+    expect(createPlatform().release("r2").get("test.followed_by")).toBe(2);
+  });
+
+  it("cannot invert an inverse or be used without its forward relation", () => {
+    expect(() => defineInverse("test.follows_again", followedBy)).toThrow(/is itself an inverse/);
+    const stray = defineInverse("test.stray", follows);
+    expect(() => defineModule({ name: "partial", definitions: [Person, stray] })).toThrow(
+      /test.stray inverts test.follows, which is not in scope/,
+    );
+  });
+});
+
+describe("principals", () => {
+  it("rejects unknown actor kinds and invalid ids", async () => {
+    const platform = createPlatform();
+    await expect(
+      platform.perform(
+        greet,
+        { name: "x" },
+        { principal: { actor: { kind: "test.alien", id: "zz" } } },
+      ),
+    ).rejects.toThrow(NotPermittedError);
+    await expect(
+      platform.perform(greet, { name: "x" }, { principal: { actor: actor(Person, "a") } }),
+    ).rejects.toThrow(SchemaError);
   });
 });

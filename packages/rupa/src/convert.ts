@@ -122,6 +122,17 @@ function derive(from: Def, to: Def, path: Path, problems: Problem[]): Converter 
       return from.kind === "object"
         ? deriveObject(from.fields, to.fields, path, problems)
         : mismatch();
+    case "entity-ref": {
+      if (from.kind !== "entity-ref") return mismatch();
+      for (const source of from.targets) {
+        const target = to.targets.find((t) => t.name === source.name);
+        if (target === undefined)
+          problem(`may reference "${source.name}", which the target does not accept`);
+        else if (target.identity !== source.identity)
+          problem(`conflicting definitions named "${source.name}"`);
+      }
+      return identity;
+    }
     case "union": {
       if (from.kind !== "union") return mismatch();
       if (from.discriminator !== to.discriminator) {

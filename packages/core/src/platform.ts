@@ -1,8 +1,9 @@
-import { type AnyVersioned, trust } from "@niyam/rupa";
+import { type AnyVersioned, r, type RefInput, type RefValue, trust } from "@niyam/rupa";
 
 import {
   type AnyAction,
   type AnyEvent,
+  type AnyRelation,
   type Definition,
   type InputOf,
   type OutputInputOf,
@@ -24,8 +25,29 @@ import {
   type PrincipalValue,
 } from "./model.js";
 import { type Module, visibleDefinitions } from "./module.js";
+import { type Edge, RelationStore } from "./relations.js";
 
-export interface ActionContext {
+type FromOf<R extends AnyRelation> = R["meta"]["from"];
+type ToOf<R extends AnyRelation> = R["meta"]["to"];
+
+/** Read access to relation edges, converted to the requested version of each relation. */
+export interface RelationReader {
+  /** The data of the edge `from -relation-> to`, or undefined when they are not related. */
+  related<R extends AnyRelation, N extends number = R["~latest"]>(
+    relation: R,
+    from: RefInput<FromOf<R>>,
+    to: RefInput<ToOf<R>>,
+    options?: { readonly version?: N },
+  ): PayloadOf<R, N> | undefined;
+  /** Every edge of `relation` matching `query` (all edges when it is empty). */
+  edges<R extends AnyRelation, N extends number = R["~latest"]>(
+    relation: R,
+    query?: { readonly from?: RefInput<FromOf<R>>; readonly to?: RefInput<ToOf<R>> },
+    options?: { readonly version?: N },
+  ): Edge<RefValue<FromOf<R>>, RefValue<ToOf<R>>, PayloadOf<R, N>>[];
+}
+
+export interface ActionContext extends RelationReader {
   readonly principal: PrincipalValue;
   /** Who the action is performed as. */
   readonly actor: ActorRefValue;
@@ -38,6 +60,22 @@ export interface ActionContext {
   readonly now: Date;
   /** Records an event at its latest version; delivered only if the action succeeds. */
   emit<E extends AnyEvent>(event: E, payload: PayloadInputOf<E>): void;
+  /**
+   * Creates or replaces the edge `from -relation-> to` with `data` at the relation's latest
+   * version. Applied only if the action succeeds; reads in the same action don't see it.
+   */
+  relate<R extends AnyRelation>(
+    relation: R,
+    from: RefInput<FromOf<R>>,
+    to: RefInput<ToOf<R>>,
+    data: PayloadInputOf<R>,
+  ): void;
+  /** Removes the edge `from -relation-> to`, if any, when the action succeeds. */
+  unrelate<R extends AnyRelation>(
+    relation: R,
+    from: RefInput<FromOf<R>>,
+    to: RefInput<ToOf<R>>,
+  ): void;
 }
 
 export type ActionHandler<A extends AnyAction> = (
@@ -99,6 +137,7 @@ export interface VersionSelection {
 }
 
 export interface AuthorizationRequest {
+  readonly platform: Platform;
   readonly principal: PrincipalValue;
   readonly initiators: readonly ActorRefValue[];
   readonly action: AnyAction;
@@ -124,7 +163,20 @@ interface PerformBase {
 
 type Subscriber = (envelope: EventEnvelope) => void;
 
-export class Platform {
+/** A buffered relation write, already in storage orientation (see `#stored`). */
+type EdgeWrite =
+  | {
+      readonly op: "set";
+      readonly name: string;
+      readonly from: Ref;
+      readonly to: Ref;
+      readonly version: number;
+      readonly data: unknown;
+    }
+  | { readonly op: "delete"; readonly name: string; readonly from: Ref; readonly to: Ref };
+type Ref = { readonly kind: string; readonly id: unknown };
+
+export class Platform implements RelationReader {
   readonly name: string;
   readonly releases: readonly string[];
   readonly modules: readonly Module[];
@@ -135,6 +187,7 @@ export class Platform {
   readonly #releaseVersions = new Map<string, ReadonlyMap<string, number>>();
   readonly #log: EventEnvelope[] = [];
   readonly #subscribers = new Set<Subscriber>();
+  readonly #relations = new RelationStore();
   #nextId = 1;
 
   constructor(spec: PlatformSpec) {
@@ -219,15 +272,23 @@ export class Platform {
     const version = options.version ?? this.resolveVersion(action, options.selection ?? {});
     const latest = action.latest;
     const principal = parsePrincipal(options.principal);
+    this.#validatePrincipal(principal);
     const initiators = [...principal.via, principal.actor].filter((ref) => this.#isHuman(ref));
     const [initiator] = initiators;
     if (initiator === undefined)
       throw new NotPermittedError("action cannot be traced back to a human");
 
     const latestInput = action.input.convert(input, version, latest);
-    await this.#spec.authorize?.({ principal, initiators, action, input: latestInput });
+    await this.#spec.authorize?.({
+      platform: this,
+      principal,
+      initiators,
+      action,
+      input: latestInput,
+    });
 
     const pending: EventEnvelope[] = [];
+    const writes: EdgeWrite[] = [];
     const now = this.#spec.clock?.() ?? new Date();
     const attributedTo = options.attributeTo === "initiator" ? initiator : principal.actor;
     const context: ActionContext = {
@@ -237,6 +298,19 @@ export class Platform {
       initiators,
       attributedTo,
       now,
+      related: (relation, from, to, opts) => this.related(relation, from, to, opts),
+      edges: (relation, query, opts) => this.edges(relation, query, opts),
+      relate: (relation, from, to, data) => {
+        writes.push({
+          op: "set",
+          ...this.#stored(relation, from, to),
+          version: relation.latest,
+          data: relation.at(relation.latest).parse(data),
+        });
+      },
+      unrelate: (relation, from, to) => {
+        writes.push({ op: "delete", ...this.#stored(relation, from, to) });
+      },
       emit: (event, payload) => {
         const registered = this.definitions.get(event.name);
         if (registered !== event)
@@ -255,8 +329,101 @@ export class Platform {
     };
 
     const output = action.output.at(latest).parse(await handler(latestInput, context));
+    for (const write of writes) {
+      if (write.op === "delete") this.#relations.delete(write.name, write.from, write.to);
+      else {
+        const { name, from, to, version: edgeVersion, data } = write;
+        this.#relations.set(name, { from, to, version: edgeVersion, data });
+      }
+    }
     for (const envelope of pending) this.#publish(envelope);
     return action.output.convertUnchecked(output, latest, version);
+  }
+
+  related<R extends AnyRelation, N extends number = R["~latest"]>(
+    relation: R,
+    from: RefInput<FromOf<R>>,
+    to: RefInput<ToOf<R>>,
+    options: { readonly version?: N } = {},
+  ): PayloadOf<R, N> | undefined {
+    const stored = this.#stored(relation, from, to);
+    const edge = this.#relations.get(stored.name, stored.from, stored.to);
+    if (edge === undefined) return undefined;
+    const version = options.version ?? relation.latest;
+    return trust<PayloadOf<R, N>>(relation.convertUnchecked(edge.data, edge.version, version));
+  }
+
+  edges<R extends AnyRelation, N extends number = R["~latest"]>(
+    relation: R,
+    query: { readonly from?: RefInput<FromOf<R>>; readonly to?: RefInput<ToOf<R>> } = {},
+    options: { readonly version?: N } = {},
+  ): Edge<RefValue<FromOf<R>>, RefValue<ToOf<R>>, PayloadOf<R, N>>[] {
+    this.#requireRelation(relation);
+    const version = options.version ?? relation.latest;
+    const from = query.from === undefined ? undefined : r.ref(relation.meta.from).parse(query.from);
+    const to = query.to === undefined ? undefined : r.ref(relation.meta.to).parse(query.to);
+    const forward = relation.meta.inverseOf;
+    const stored =
+      forward === undefined
+        ? this.#relations.list(relation.name, { ...(from && { from }), ...(to && { to }) })
+        : this.#relations.list(forward.name, {
+            ...(to && { from: to }),
+            ...(from && { to: from }),
+          });
+    return stored.map((edge) =>
+      trust<Edge<RefValue<FromOf<R>>, RefValue<ToOf<R>>, PayloadOf<R, N>>>({
+        relation: relation.name,
+        from: forward === undefined ? edge.from : edge.to,
+        to: forward === undefined ? edge.to : edge.from,
+        version,
+        data: relation.convertUnchecked(edge.data, edge.version, version),
+      }),
+    );
+  }
+
+  #requireRelation(relation: AnyRelation): void {
+    if (this.definitions.get(relation.name) !== relation) {
+      throw new DefinitionError(`${this.name}: unknown relation ${relation.name}`);
+    }
+  }
+
+  /** Validated endpoints in storage orientation: an inverse's edges live under its forward relation. */
+  #stored(relation: AnyRelation, from: unknown, to: unknown): { name: string; from: Ref; to: Ref } {
+    this.#requireRelation(relation);
+    const ends = {
+      from: r.ref(relation.meta.from).parse(from),
+      to: r.ref(relation.meta.to).parse(to),
+    };
+    const forward = relation.meta.inverseOf;
+    return forward === undefined
+      ? { name: relation.name, ...ends }
+      : { name: forward.name, from: ends.to, to: ends.from };
+  }
+
+  /** Every actor in the chain must be a known actor kind with a valid id; likewise the credential. */
+  #validatePrincipal(principal: PrincipalValue): void {
+    for (const ref of [...principal.via, principal.actor]) {
+      const definition = this.definitions.get(ref.kind);
+      if (
+        definition === undefined ||
+        !isVersioned(definition) ||
+        trust<ResourceMeta>(definition.meta).actor === undefined
+      ) {
+        throw new NotPermittedError(`"${ref.kind}" is not an actor kind`);
+      }
+      definition.identity?.parse(ref.id);
+    }
+    if (principal.credential !== undefined) {
+      const definition = this.definitions.get(principal.credential.kind);
+      if (
+        definition === undefined ||
+        !isVersioned(definition) ||
+        definition.kind !== "credential"
+      ) {
+        throw new NotPermittedError(`"${principal.credential.kind}" is not a credential kind`);
+      }
+      definition.identity?.parse(principal.credential.id);
+    }
   }
 
   /** Subscribes to one event, delivered in `version` (latest by default). */

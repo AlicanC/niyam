@@ -30,6 +30,23 @@
       "supernova.api_key": 1,
       "supernova.organization": 1,
       "supernova.user": 1
+    },
+    "2027-03-01": {
+      "accounts.organization.create": 1,
+      "accounts.organization.created": 1,
+      "accounts.organization.member.add": 2,
+      "accounts.organization.member.added": 1,
+      "accounts.profile.update": 1,
+      "accounts.profile.updated": 1,
+      "news.post.publish": 2,
+      "news.post.published": 2,
+      "store.game.purchase": 2,
+      "store.purchase.completed": 2,
+      "supernova.api_key": 1,
+      "supernova.organization": 1,
+      "supernova.organization.member": 1,
+      "supernova.user": 1,
+      "supernova.user.organization": 1
     }
   },
   "definitions": {
@@ -121,6 +138,31 @@
                   "kind": "string",
                   "minLength": 1
                 }
+              }
+            }
+          },
+          "output": {
+            "kind": "object",
+            "fields": {}
+          }
+        },
+        "2": {
+          "since": "2027-03-01",
+          "input": {
+            "kind": "object",
+            "fields": {
+              "member": {
+                "schema": {
+                  "kind": "entity-ref",
+                  "entities": ["supernova.user"]
+                }
+              },
+              "role": {
+                "schema": {
+                  "kind": "enum",
+                  "values": ["admin", "member"]
+                },
+                "default": "member"
               }
             }
           },
@@ -647,6 +689,10 @@
             }
           }
         }
+      },
+      "id": {
+        "kind": "string",
+        "minLength": 1
       }
     },
     "supernova.organization": {
@@ -674,7 +720,33 @@
             }
           }
         }
+      },
+      "id": {
+        "kind": "string",
+        "minLength": 2,
+        "maxLength": 40
       }
+    },
+    "supernova.organization.member": {
+      "kind": "relation",
+      "versions": {
+        "1": {
+          "since": "2027-03-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "role": {
+                "schema": {
+                  "kind": "enum",
+                  "values": ["owner", "admin", "member"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "from": "supernova.organization",
+      "to": "supernova.user"
     },
     "supernova.user": {
       "kind": "resource",
@@ -700,7 +772,34 @@
             }
           }
         }
+      },
+      "id": {
+        "kind": "string",
+        "minLength": 2,
+        "maxLength": 64
       }
+    },
+    "supernova.user.organization": {
+      "kind": "relation",
+      "versions": {
+        "1": {
+          "since": "2027-03-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "role": {
+                "schema": {
+                  "kind": "enum",
+                  "values": ["owner", "admin", "member"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "from": "supernova.user",
+      "to": "supernova.organization",
+      "inverseOf": "supernova.organization.member"
     }
   }
 }

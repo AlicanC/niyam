@@ -1,10 +1,30 @@
-import { type AnySchema, canonicalJson, collectRefs, type SchemaNode } from "@niyam/rupa";
+import {
+  type AnySchema,
+  canonicalJson,
+  collectReferences,
+  type EntityTarget,
+  type SchemaNode,
+  trust,
+} from "@niyam/rupa";
 
-import { isVersioned, RELEASED_KINDS, schemasAt, versionsOf } from "./definitions.js";
+import {
+  isVersioned,
+  RELEASED_KINDS,
+  type RelationMeta,
+  schemasAt,
+  versionsOf,
+} from "./definitions.js";
 import type { Platform } from "./platform.js";
 
 export interface LockedDefinition {
   readonly kind: string;
+  /** An entity's id schema; it never changes. */
+  readonly id?: SchemaNode;
+  /** A relation's endpoints, by entity name. */
+  readonly from?: string;
+  readonly to?: string;
+  /** For an inverse relation, the relation it reverses. */
+  readonly inverseOf?: string;
   readonly versions: Readonly<Record<string, Readonly<Record<string, SchemaNode | string>>>>;
 }
 
@@ -22,8 +42,16 @@ export interface Lock {
 export function createLock(platform: Platform): Lock {
   const definitions: Record<
     string,
-    { kind: string; versions: Record<string, Record<string, SchemaNode | string>> }
+    {
+      kind: string;
+      id?: SchemaNode;
+      from?: string;
+      to?: string;
+      inverseOf?: string;
+      versions: Record<string, Record<string, SchemaNode | string>>;
+    }
   > = {};
+  const entities = new Map<string, EntityTarget>();
   const record = (
     name: string,
     kind: string,
@@ -54,7 +82,9 @@ export function createLock(platform: Platform): Lock {
   while (pendingRefs.length > 0) {
     const schema = pendingRefs.pop();
     if (schema === undefined) break;
-    for (const { target, version } of collectRefs(schema)) {
+    const references = collectReferences(schema);
+    for (const entity of references.entities) entities.set(entity.name, entity);
+    for (const { target, version } of references.versions) {
       const key = `${target.name}@${version}`;
       if (visited.has(key)) continue;
       visited.add(key);
@@ -70,6 +100,28 @@ export function createLock(platform: Platform): Lock {
       );
       pendingRefs.push(typeSchema);
     }
+  }
+
+  // Identity and endpoints: fixed for good once anything released depends on them.
+  for (const definition of platform.definitions.values()) {
+    if (!isVersioned(definition)) continue;
+    const locked = definitions[definition.name];
+    if (locked === undefined) continue;
+    if (definition.kind === "relation") {
+      const { from, to, inverseOf } = trust<RelationMeta>(definition.meta);
+      locked.from = from.name;
+      locked.to = to.name;
+      if (inverseOf !== undefined) locked.inverseOf = inverseOf.name;
+      entities.set(from.name, from).set(to.name, to);
+    }
+    if (definition.identity !== undefined) {
+      entities.set(definition.name, { name: definition.name, identity: definition.identity });
+    }
+  }
+  for (const entity of entities.values()) {
+    const known = platform.definitions.get(entity.name);
+    const locked = (definitions[entity.name] ??= { kind: known?.kind ?? "entity", versions: {} });
+    locked.id = entity.identity.toNode();
   }
 
   const releases: Record<string, Record<string, number>> = {};
@@ -94,6 +146,13 @@ export function compareLock(previous: Lock, current: Lock): LockComparison {
   const additions: string[] = [];
 
   for (const [name, definition] of Object.entries(previous.definitions)) {
+    for (const field of ["id", "from", "to", "inverseOf"] as const) {
+      const before = definition[field];
+      const now = current.definitions[name]?.[field];
+      if (before !== undefined && canonicalJson(before) !== canonicalJson(now)) {
+        violations.push(`${name} ${field} was changed`);
+      }
+    }
     for (const [version, entry] of Object.entries(definition.versions)) {
       const now = current.definitions[name]?.versions[version];
       if (now === undefined) violations.push(`${name} v${version} was removed`);
@@ -102,6 +161,11 @@ export function compareLock(previous: Lock, current: Lock): LockComparison {
     }
   }
   for (const [name, definition] of Object.entries(current.definitions)) {
+    for (const field of ["id", "from", "to", "inverseOf"] as const) {
+      if (definition[field] !== undefined && previous.definitions[name]?.[field] === undefined) {
+        additions.push(`${name} ${field}`);
+      }
+    }
     for (const version of Object.keys(definition.versions)) {
       if (previous.definitions[name]?.versions[version] === undefined)
         additions.push(`${name} v${version}`);

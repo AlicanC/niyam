@@ -1,9 +1,13 @@
 import { type Converter, deriveConverter, type Problem } from "./convert.js";
 import {
+  type AnyEntity,
   type AnySchema,
   type Infer,
   type InferInput,
+  r,
+  type RefInput,
   type RefTarget,
+  type RefValue,
   Schema,
   trust,
 } from "./schema.js";
@@ -70,6 +74,8 @@ export interface AnyVersioned extends RefTarget {
   readonly kind: string;
   readonly meta: unknown;
   readonly steps: readonly VersionStep[];
+  /** The id schema of an entity; undefined for plain types. */
+  readonly identity: AnySchema | undefined;
   since(version: number): string | undefined;
   convert(value: unknown, from: number, to: number): unknown;
 }
@@ -93,18 +99,22 @@ export class Versioned<
   M = unknown,
   V extends Versions = NoVersions,
   L extends number = never,
+  I extends AnySchema | undefined = undefined,
 > implements AnyVersioned {
   declare readonly "~versions": V;
   declare readonly "~latest": L;
+  declare readonly "~id": I;
   readonly kind: K;
   readonly name: Name;
   readonly meta: M;
   readonly steps: readonly VersionStep[];
+  readonly identity: I;
 
-  constructor(kind: K, name: Name, meta: M, steps: readonly VersionStep[] = []) {
+  constructor(kind: K, name: Name, meta: M, identity: I, steps: readonly VersionStep[] = []) {
     this.kind = kind;
     this.name = name;
     this.meta = meta;
+    this.identity = identity;
     this.steps = steps;
   }
 
@@ -117,19 +127,29 @@ export class Versioned<
     version: N,
     schema: S,
     options: VersionOptions<Infer<V[L]>, InferInput<S>> = {},
-  ): Versioned<K, Name, M, V & Readonly<Record<N, S>>, N> {
+  ): Versioned<K, Name, M, V & Readonly<Record<N, S>>, N, I> {
     const step = buildStep(this.name, this.steps, version, schema, {
       up: options.up === undefined ? undefined : (value) => options.up?.(trust(value)),
       down: options.down === undefined ? undefined : (value) => options.down?.(trust(value)),
       since: options.since,
     });
-    return new Versioned(this.kind, this.name, this.meta, [...this.steps, step]);
+    return new Versioned(this.kind, this.name, this.meta, this.identity, [...this.steps, step]);
   }
 
   /** A schema referencing version `version` of this history. */
   v<N extends keyof V & number>(version: N): Schema<Infer<V[N]>, InferInput<V[N]>> {
     this.at(version);
     return new Schema({ kind: "ref", target: this, version });
+  }
+
+  /** A schema for a reference `{ kind, id }` to an instance of this entity. */
+  ref<T extends AnyEntity>(this: T): Schema<RefValue<T>, RefInput<T>> {
+    return r.ref(this);
+  }
+
+  /** A validated reference to the instance of this entity with id `id`. */
+  refTo<T extends AnyEntity>(this: T, id: InferInput<T["~id"]>): RefValue<T> {
+    return r.ref(this).parse({ kind: this.name, id });
   }
 
   at(version: number): AnySchema {
@@ -164,11 +184,22 @@ export class Versioned<
   }
 }
 
-/** Creates an empty history. */
+/** Creates an empty history of a plain type (no identity). */
 export function versioned<const Name extends string>(
   name: Name,
 ): Versioned<"versioned", Name, undefined> {
-  return new Versioned("versioned", name, undefined);
+  return new Versioned("versioned", name, undefined, undefined);
+}
+
+/**
+ * Creates an empty history of an entity: instances are addressed by an id matching
+ * `id`, which, unlike the state, never changes across versions.
+ */
+export function entity<const Name extends string, I extends AnySchema>(
+  name: Name,
+  options: { readonly id: I },
+): Versioned<"entity", Name, undefined, NoVersions, never, I> {
+  return new Versioned("entity", name, undefined, options.id);
 }
 
 /**

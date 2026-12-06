@@ -18,6 +18,8 @@ export type SchemaNode =
     }
   | { readonly kind: "nullable"; readonly inner: SchemaNode }
   | { readonly kind: "ref"; readonly name: string; readonly version: number }
+  /** A reference to an entity by id: `{ kind, id }` where `kind` is one of `entities`. */
+  | { readonly kind: "entity-ref"; readonly entities: readonly string[] }
   | { readonly kind: "unknown" };
 
 export type StringFormat = "email" | "uri" | "uuid" | "date-time";

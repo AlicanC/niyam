@@ -1,6 +1,6 @@
 import { definePlatform, NotPermittedError, type Platform, sameActor } from "@niyam/core";
 import { type Accounts, createAccountsService } from "@supernova/accounts-v1";
-import { Organization, releases, User } from "@supernova/core-v1";
+import { Organization, OrganizationMember, releases, User } from "@supernova/core-v1";
 import { createNewsService } from "@supernova/news-v1";
 import { createStoreService, type Price } from "@supernova/store-v1";
 
@@ -20,15 +20,22 @@ export function createSupernova(
     name: "supernova",
     releases,
     services: [accounts.service, news.service, store.service],
-    authorize: ({ principal, initiators }) => {
+    authorize: ({ platform: self, principal, initiators }) => {
       const [initiator] = initiators;
       if (initiator === undefined) throw new NotPermittedError("no human initiator");
       const { actor } = principal;
       if (actor.kind === User.name && !sameActor(actor, initiator)) {
         throw new NotPermittedError(`${initiator.id} may not act as user ${actor.id}`);
       }
-      if (actor.kind === Organization.name && !accounts.isMember(actor.id, initiator.id)) {
-        throw new NotPermittedError(`${initiator.id} is not a member of ${actor.id}`);
+      if (actor.kind === Organization.name) {
+        const membership = self.related(
+          OrganizationMember,
+          Organization.refTo(actor.id),
+          User.refTo(initiator.id),
+        );
+        if (membership === undefined) {
+          throw new NotPermittedError(`${initiator.id} is not a member of ${actor.id}`);
+        }
       }
     },
   });

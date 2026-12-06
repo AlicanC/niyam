@@ -9,16 +9,17 @@ See [docs/brief.md](docs/brief.md) for the original problem statement.
 
 ```
 packages/
-  rupa/        @niyam/rupa — the type system: introspectable schemas, versioned histories,
-               derived compatibility migrations (no niyam dependency)
-  core/        @niyam/core — actors, credentials, actions, events, modules, platforms, lock files
+  rupa/        @niyam/rupa — the type system: introspectable schemas, versioned histories, entities
+               with ids and typed references, derived compatibility migrations (no niyam dependency)
+  core/        @niyam/core — actors, credentials, actions, events, relations, modules, platforms,
+               lock files
 examples/
   supernova/     a Steam-like platform built on niyam (v1 of its packages)
     core-v1/     @supernova/core-v1 — shared actors, credentials, types (Money) and releases
     services/    @supernova/{accounts,news,store}-v1 — each extends core with its own actions/events
     platform-v1/ @supernova/platform-v1 — composes the services; holds niyam.lock.json
 tests/         end-to-end scenarios against the public package APIs
-docs/          design notes (start with docs/versioning.md)
+docs/          design notes: docs/versioning.md, docs/entities-and-relations.md
 ```
 
 A Rust implementation is planned; it will live under `crates/` alongside `packages/`.

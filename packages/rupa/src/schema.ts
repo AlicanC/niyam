@@ -37,6 +37,26 @@ export interface RefTarget {
   convertUnchecked(value: unknown, from: number, to: number): unknown;
 }
 
+/**
+ * Something with an identity: a named history whose instances are addressed by an id
+ * that never changes across versions. Plain types have no id.
+ */
+export interface EntityTarget {
+  readonly name: string;
+  readonly identity: AnySchema;
+}
+
+/** An entity as seen by the type system, with its name and id types preserved. */
+export interface AnyEntity extends EntityTarget {
+  readonly "~id": AnySchema;
+}
+
+/** The value of a reference to one of the entities in `E`. */
+export type RefValue<E> = E extends AnyEntity ? { kind: E["name"]; id: Infer<E["~id"]> } : never;
+export type RefInput<E> = E extends AnyEntity
+  ? { kind: E["name"]; id: InferInput<E["~id"]> }
+  : never;
+
 export type FieldMode = "required" | "optional" | "default";
 
 export interface FieldDef {
@@ -73,6 +93,7 @@ export type Def =
     }
   | { readonly kind: "nullable"; readonly inner: AnySchema }
   | { readonly kind: "ref"; readonly target: RefTarget; readonly version: number }
+  | { readonly kind: "entity-ref"; readonly targets: readonly EntityTarget[] }
   | { readonly kind: "unknown" };
 
 /**
@@ -240,6 +261,20 @@ export const r = {
     }
     return new Schema({ kind: "union", discriminator, variants });
   },
+  /** A reference `{ kind, id }` to an instance of one of `targets`, validated with its id schema. */
+  ref<const E extends readonly [AnyEntity, ...AnyEntity[]]>(
+    ...targets: E
+  ): Schema<RefValue<E[number]>, RefInput<E[number]>> {
+    const names = new Set<string>();
+    for (const target of targets) {
+      if (!(target.identity instanceof Schema)) {
+        throw new TypeError(`r.ref: "${target.name}" is not an entity (it has no id schema)`);
+      }
+      if (names.has(target.name)) throw new Error(`r.ref: "${target.name}" is listed twice`);
+      names.add(target.name);
+    }
+    return new Schema({ kind: "entity-ref", targets });
+  },
   nullable<S extends AnySchema>(inner: S): Schema<Infer<S> | null, InferInput<S> | null> {
     return new Schema({ kind: "nullable", inner });
   },
@@ -354,6 +389,19 @@ function check(def: Def, value: unknown, path: Path, issues: Issue[]): unknown {
       return value === null ? null : check(def.inner.def, value, path, issues);
     case "ref":
       return check(def.target.at(def.version).def, value, path, issues);
+    case "entity-ref": {
+      if (!isPlainObject(value)) return fail(`expected reference, got ${describe(value)}`);
+      const kind = value["kind"];
+      const target = def.targets.find((t) => t.name === kind);
+      if (target === undefined) {
+        issues.push({
+          path: [...path, "kind"],
+          message: `expected one of ${def.targets.map((t) => JSON.stringify(t.name)).join(", ")}`,
+        });
+        return undefined;
+      }
+      return { kind, id: check(target.identity.def, value["id"], [...path, "id"], issues) };
+    }
     case "unknown":
       return value;
   }
@@ -398,12 +446,27 @@ export function toNode(def: Def): SchemaNode {
       return { kind: "nullable", inner: toNode(def.inner.def) };
     case "ref":
       return { kind: "ref", name: def.target.name, version: def.version };
+    case "entity-ref":
+      return { kind: "entity-ref", entities: def.targets.map((t) => t.name) };
   }
+}
+
+export interface References {
+  /** Versioned schemas embedded by version (`Money.v(1)`). */
+  readonly versions: { target: RefTarget; version: number }[];
+  /** Entities referenced by id (`r.ref(User)`). */
+  readonly entities: EntityTarget[];
 }
 
 /** Every `ref` directly inside `schema` (not following into the referenced schemas). */
 export function collectRefs(schema: AnySchema): { target: RefTarget; version: number }[] {
+  return collectReferences(schema).versions;
+}
+
+/** Every version ref and entity ref directly inside `schema`. */
+export function collectReferences(schema: AnySchema): References {
   const refs: { target: RefTarget; version: number }[] = [];
+  const entities: EntityTarget[] = [];
   const walk = (def: Def): void => {
     switch (def.kind) {
       case "array":
@@ -421,6 +484,9 @@ export function collectRefs(schema: AnySchema): { target: RefTarget; version: nu
       case "ref":
         refs.push({ target: def.target, version: def.version });
         return;
+      case "entity-ref":
+        entities.push(...def.targets);
+        return;
       case "string":
       case "number":
       case "boolean":
@@ -431,5 +497,5 @@ export function collectRefs(schema: AnySchema): { target: RefTarget; version: nu
     }
   };
   walk(schema.def);
-  return refs;
+  return { versions: refs, entities };
 }

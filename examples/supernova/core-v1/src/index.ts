@@ -1,7 +1,9 @@
 import {
   defineActor,
   defineCredential,
+  defineInverse,
   defineModule,
+  defineRelation,
   defineType,
   niyamCore,
   Policy,
@@ -12,12 +14,14 @@ import {
 export const Release = {
   Launch: "2026-11-01",
   Winter: "2026-12-01",
+  Spring: "2027-03-01",
 } as const;
 export const releases: readonly string[] = Object.values(Release);
 
 export const User = defineActor("supernova.user", {
   human: true,
   description: "A person.",
+  id: r.string({ minLength: 2, maxLength: 64 }),
 }).version(
   1,
   r.object({
@@ -30,6 +34,8 @@ export const User = defineActor("supernova.user", {
 export const Organization = defineActor("supernova.organization", {
   human: false,
   description: "A studio or publisher that users act on behalf of.",
+  /** The organization's slug. */
+  id: r.string({ minLength: 2, maxLength: 40 }),
 }).version(
   1,
   r.object({
@@ -39,8 +45,25 @@ export const Organization = defineActor("supernova.organization", {
   { since: Release.Launch },
 );
 
+/**
+ * Who belongs to an organization, and as what. Defined in core because every service may
+ * check it (and the platform authorizes acting as an organization with it); only the
+ * accounts service writes it.
+ */
+export const OrganizationMember = defineRelation("supernova.organization.member", {
+  from: Organization,
+  to: User,
+  description: "A user's membership in an organization.",
+}).version(1, r.object({ role: r.enum(["owner", "admin", "member"]) }), { since: Release.Spring });
+
+/** The organizations a user belongs to: the same edges as `OrganizationMember`, read from the user's side. */
+export const UserOrganization = defineInverse("supernova.user.organization", OrganizationMember, {
+  description: "An organization a user is a member of.",
+});
+
 export const ApiKey = defineCredential("supernova.api_key", {
   description: "Acts as a user or organization, optionally further restricted.",
+  id: r.string({ minLength: 1 }),
 }).version(
   1,
   r.object({ label: r.string({ minLength: 1 }), restrictions: r.array(Policy.v(1)).default([]) }),
@@ -84,5 +107,5 @@ function toCurrency(code: string): "USD" | "EUR" | "GBP" | "TRY" {
 export const supernovaCore = defineModule({
   name: "supernova.core",
   imports: [niyamCore],
-  definitions: [User, Organization, ApiKey, Money],
+  definitions: [User, Organization, OrganizationMember, UserOrganization, ApiKey, Money],
 });

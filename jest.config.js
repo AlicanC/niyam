@@ -13,30 +13,27 @@ const swcTransform = [
 /** @type {import('jest').Config} */
 const shared = {
   testEnvironment: "node",
+  // Workspace packages resolve to their TypeScript source, so tests never need a build.
+  testEnvironmentOptions: { customExportConditions: ["@niyam/source", "node", "node-addons"] },
   transform: { "^.+\\.ts$": swcTransform },
-  moduleNameMapper: {
-    // Source uses NodeNext-style `./foo.js` specifiers; resolve them to the `.ts` file.
-    "^(\\.{1,2}/.*)\\.js$": "$1",
-    // Workspace packages resolve to source, so tests never need a build first.
-    "^@niyam/([^/]+)$": path.join(root, "packages/$1/src/index.ts"),
-  },
+  // Source uses NodeNext-style `./foo.js` specifiers; resolve them to the `.ts` file.
+  moduleNameMapper: { "^(\\.{1,2}/.*)\\.js$": "$1" },
 };
+
+/** @type {(name: string, dir: string, testMatch?: string) => import('jest').Config} */
+const project = (name, dir, testMatch = "<rootDir>/src/**/*.test.ts") => ({
+  ...shared,
+  displayName: name,
+  rootDir: path.join(root, dir),
+  testMatch: [testMatch],
+});
 
 /** @type {import('jest').Config} */
 export default {
   projects: [
-    {
-      ...shared,
-      displayName: "core",
-      rootDir: path.join(root, "packages/core"),
-      testMatch: ["<rootDir>/src/**/*.test.ts"],
-    },
-    {
-      ...shared,
-      displayName: "e2e",
-      rootDir: path.join(root, "tests"),
-      testMatch: ["<rootDir>/e2e/**/*.e2e.test.ts"],
-    },
+    project("rupa", "packages/rupa"),
+    project("core", "packages/core"),
+    project("e2e", "tests", "<rootDir>/e2e/**/*.e2e.test.ts"),
   ],
   collectCoverageFrom: ["packages/*/src/**/*.ts", "!**/*.test.ts"],
 };

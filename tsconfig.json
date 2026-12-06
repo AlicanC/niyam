@@ -1,4 +1,8 @@
 {
   "files": [],
-  "references": [{ "path": "./packages/core" }, { "path": "./tests" }]
+  "references": [
+    { "path": "./packages/rupa" },
+    { "path": "./packages/core" },
+    { "path": "./tests" }
+  ]
 }

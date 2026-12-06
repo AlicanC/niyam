@@ -16,7 +16,9 @@
     }
   },
   "scripts": {
-    "build": "tsc -b",
-    "test": "jest --rootDir ../.. --selectProjects core"
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@niyam/rupa": "workspace:*"
   }
 }

@@ -6,6 +6,11 @@
     "test": "jest --rootDir .. --selectProjects e2e"
   },
   "dependencies": {
-    "@niyam/core": "workspace:*"
+    "@niyam/core": "workspace:*",
+    "@supernova/accounts": "workspace:*",
+    "@supernova/core": "workspace:*",
+    "@supernova/news": "workspace:*",
+    "@supernova/platform": "workspace:*",
+    "@supernova/store": "workspace:*"
   }
 }

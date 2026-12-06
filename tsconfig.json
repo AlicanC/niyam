@@ -1,8 +1,29 @@
 {
   "files": [],
   "references": [
-    { "path": "./packages/rupa" },
-    { "path": "./packages/core" },
-    { "path": "./tests" }
+    {
+      "path": "./packages/rupa"
+    },
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./examples/supernova/core"
+    },
+    {
+      "path": "./examples/supernova/services/accounts"
+    },
+    {
+      "path": "./examples/supernova/services/news"
+    },
+    {
+      "path": "./examples/supernova/services/store"
+    },
+    {
+      "path": "./examples/supernova/platform"
+    },
+    {
+      "path": "./tests"
+    }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": { "rootDir": "src", "outDir": "dist", "types": ["node", "jest"] },
+  "include": ["src"],
+  "references": [
+    { "path": "../../../../packages/rupa" },
+    { "path": "../../../../packages/core" },
+    { "path": "../../core" }
+  ]
+}

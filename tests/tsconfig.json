@@ -7,5 +7,27 @@
     "isolatedDeclarations": false
   },
   "include": ["e2e"],
-  "references": [{ "path": "../packages/core" }]
+  "references": [
+    {
+      "path": "../packages/rupa"
+    },
+    {
+      "path": "../packages/core"
+    },
+    {
+      "path": "../examples/supernova/core"
+    },
+    {
+      "path": "../examples/supernova/services/accounts"
+    },
+    {
+      "path": "../examples/supernova/services/news"
+    },
+    {
+      "path": "../examples/supernova/services/store"
+    },
+    {
+      "path": "../examples/supernova/platform"
+    }
+  ]
 }

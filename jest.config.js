@@ -33,7 +33,8 @@ export default {
   projects: [
     project("rupa", "packages/rupa"),
     project("core", "packages/core"),
+    project("supernova", "examples/supernova/platform"),
     project("e2e", "tests", "<rootDir>/e2e/**/*.e2e.test.ts"),
   ],
-  collectCoverageFrom: ["packages/*/src/**/*.ts", "!**/*.test.ts"],
+  collectCoverageFrom: ["packages/*/src/**/*.ts", "examples/**/src/**/*.ts", "!**/*.test.ts"],
 };

@@ -9,9 +9,16 @@ See [docs/brief.md](docs/brief.md) for the original problem statement.
 
 ```
 packages/
-  core/        @niyam/core — primitives (TypeScript)
+  rupa/        @niyam/rupa — the type system: introspectable schemas, versioned histories,
+               derived compatibility migrations (no niyam dependency)
+  core/        @niyam/core — actors, credentials, actions, events, modules, platforms, lock files
+examples/
+  supernova/   a Steam-like platform built on niyam
+    core/      @supernova/core — shared actors, credentials, types (Money) and releases
+    services/  @supernova/{accounts,news,store} — each extends core with its own actions/events
+    platform/  @supernova/platform — composes the services; holds niyam.lock.json
 tests/         end-to-end scenarios against the public package APIs
-docs/          design notes
+docs/          design notes (start with docs/versioning.md)
 ```
 
 A Rust implementation is planned; it will live under `crates/` alongside `packages/`.
@@ -30,13 +37,16 @@ pnpm lint       # oxlint, type-aware (via oxlint-tsgolint)
 pnpm fmt        # oxfmt
 ```
 
+Open the repo in VS Code and install the recommended oxc extension: it formats every file type
+oxfmt supports on save, and shows type-aware lint results inline.
+
 ### Adding a package
 
-1. Create `packages/<name>/` with `package.json` (`@niyam/<name>`), `tsconfig.json` extending
+1. Create `packages/<name>/` (or a directory under `examples/`, listed in `pnpm-workspace.yaml`) with `package.json` (`@niyam/<name>`), `tsconfig.json` extending
    `../../tsconfig.base.json`, and `src/index.ts`. Include the `"@niyam/source": "./src/index.ts"`
    export condition so the workspace resolves it from source.
 2. Add it to `references` in the root `tsconfig.json`.
-3. Add a project entry in `jest.config.js`.
+3. If it has tests, add a project entry in `jest.config.js`.
 
 Packages import each other as `@niyam/<name>`. TypeScript and oxlint resolve these to source via the
 `@niyam/source` export condition, and Jest maps them to source too, so nothing needs a build first.
@@ -44,4 +54,11 @@ Packages import each other as `@niyam/<name>`. TypeScript and oxlint resolve the
 ### End-to-end tests
 
 `tests/` is a private workspace package. Scenarios live in `tests/e2e/*.e2e.test.ts` and may only
-import packages by their public name (`@niyam/core`), the way a real consumer would.
+import packages by their public name (`@niyam/core`, `@supernova/platform`), the way a real consumer
+would.
+
+### Lock file
+
+`examples/supernova/platform/niyam.lock.json` records every released API version. Its test fails
+if a released version changes, and when new versions or releases haven't been recorded yet. Record
+additions with `UPDATE_NIYAM_LOCK=1 pnpm test`.

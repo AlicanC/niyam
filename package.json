@@ -12,7 +12,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test",
-    "clean": "rm -rf packages/*/dist tests/dist packages/*/*.tsbuildinfo tests/*.tsbuildinfo coverage",
+    "clean": "rm -rf packages/*/dist examples/supernova/*/dist examples/supernova/services/*/dist coverage && find packages examples tests -name node_modules -prune -o -name \"*.tsbuildinfo\" -exec rm -f {} +",
     "test:e2e": "jest --selectProjects e2e"
   },
   "devDependencies": {

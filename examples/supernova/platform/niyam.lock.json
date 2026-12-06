@@ -1,0 +1,706 @@
+{
+  "platform": "supernova",
+  "releases": {
+    "2026-11-01": {
+      "accounts.organization.create": 1,
+      "accounts.organization.created": 1,
+      "accounts.organization.member.add": 1,
+      "accounts.organization.member.added": 1,
+      "accounts.profile.update": 1,
+      "accounts.profile.updated": 1,
+      "news.post.publish": 1,
+      "news.post.published": 1,
+      "store.game.purchase": 1,
+      "store.purchase.completed": 1,
+      "supernova.api_key": 1,
+      "supernova.organization": 1,
+      "supernova.user": 1
+    },
+    "2026-12-01": {
+      "accounts.organization.create": 1,
+      "accounts.organization.created": 1,
+      "accounts.organization.member.add": 1,
+      "accounts.organization.member.added": 1,
+      "accounts.profile.update": 1,
+      "accounts.profile.updated": 1,
+      "news.post.publish": 2,
+      "news.post.published": 2,
+      "store.game.purchase": 2,
+      "store.purchase.completed": 2,
+      "supernova.api_key": 1,
+      "supernova.organization": 1,
+      "supernova.user": 1
+    }
+  },
+  "definitions": {
+    "accounts.organization.create": {
+      "kind": "action",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "input": {
+            "kind": "object",
+            "fields": {
+              "slug": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 2,
+                  "maxLength": 40
+                }
+              },
+              "name": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "output": {
+            "kind": "object",
+            "fields": {
+              "organization": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "niyam.ActorRef",
+                  "version": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "accounts.organization.created": {
+      "kind": "event",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "organization": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "niyam.ActorRef",
+                  "version": 1
+                }
+              },
+              "name": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "slug": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "owner": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "niyam.ActorRef",
+                  "version": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "accounts.organization.member.add": {
+      "kind": "action",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "input": {
+            "kind": "object",
+            "fields": {
+              "userId": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "output": {
+            "kind": "object",
+            "fields": {}
+          }
+        }
+      }
+    },
+    "accounts.organization.member.added": {
+      "kind": "event",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "organization": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "niyam.ActorRef",
+                  "version": 1
+                }
+              },
+              "member": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "niyam.ActorRef",
+                  "version": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "accounts.profile.update": {
+      "kind": "action",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "input": {
+            "kind": "object",
+            "fields": {
+              "displayName": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "optional": true
+              },
+              "avatarUrl": {
+                "schema": {
+                  "kind": "string",
+                  "format": "uri"
+                },
+                "optional": true
+              }
+            }
+          },
+          "output": {
+            "kind": "ref",
+            "name": "supernova.user",
+            "version": 1
+          }
+        }
+      }
+    },
+    "accounts.profile.updated": {
+      "kind": "event",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "user": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "niyam.ActorRef",
+                  "version": 1
+                }
+              },
+              "profile": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "supernova.user",
+                  "version": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "news.post.publish": {
+      "kind": "action",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "input": {
+            "kind": "object",
+            "fields": {
+              "gameId": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              },
+              "title": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              },
+              "body": {
+                "schema": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "output": {
+            "kind": "object",
+            "fields": {
+              "postId": {
+                "schema": {
+                  "kind": "string"
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "since": "2026-12-01",
+          "input": {
+            "kind": "object",
+            "fields": {
+              "gameId": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              },
+              "title": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              },
+              "content": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "tags": {
+                "schema": {
+                  "kind": "array",
+                  "items": {
+                    "kind": "string",
+                    "minLength": 1
+                  }
+                },
+                "default": []
+              }
+            }
+          },
+          "output": {
+            "kind": "object",
+            "fields": {
+              "postId": {
+                "schema": {
+                  "kind": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "news.post.published": {
+      "kind": "event",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "postId": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "gameId": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "title": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "body": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "author": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "niyam.ActorRef",
+                  "version": 1
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "since": "2026-12-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "postId": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "gameId": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "title": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "content": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "tags": {
+                "schema": {
+                  "kind": "array",
+                  "items": {
+                    "kind": "string"
+                  }
+                },
+                "default": []
+              },
+              "author": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "niyam.ActorRef",
+                  "version": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "niyam.ActorRef": {
+      "kind": "type",
+      "versions": {
+        "1": {
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "kind": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              },
+              "id": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "niyam.Policy": {
+      "kind": "type",
+      "versions": {
+        "1": {
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "effect": {
+                "schema": {
+                  "kind": "enum",
+                  "values": ["allow", "deny"]
+                }
+              },
+              "actions": {
+                "schema": {
+                  "kind": "array",
+                  "items": {
+                    "kind": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "store.game.purchase": {
+      "kind": "action",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "input": {
+            "kind": "object",
+            "fields": {
+              "gameId": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "output": {
+            "kind": "object",
+            "fields": {
+              "purchaseId": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "price": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "supernova.Money",
+                  "version": 1
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "since": "2026-12-01",
+          "input": {
+            "kind": "object",
+            "fields": {
+              "gameId": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "output": {
+            "kind": "object",
+            "fields": {
+              "purchaseId": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "price": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "supernova.Money",
+                  "version": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "store.purchase.completed": {
+      "kind": "event",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "purchaseId": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "gameId": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "buyer": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "niyam.ActorRef",
+                  "version": 1
+                }
+              },
+              "price": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "supernova.Money",
+                  "version": 1
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "since": "2026-12-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "purchaseId": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "gameId": {
+                "schema": {
+                  "kind": "string"
+                }
+              },
+              "buyer": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "niyam.ActorRef",
+                  "version": 1
+                }
+              },
+              "price": {
+                "schema": {
+                  "kind": "ref",
+                  "name": "supernova.Money",
+                  "version": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "supernova.Money": {
+      "kind": "type",
+      "versions": {
+        "1": {
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "amountCents": {
+                "schema": {
+                  "kind": "number",
+                  "integer": true,
+                  "min": 0
+                }
+              },
+              "currency": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "amount": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              },
+              "currency": {
+                "schema": {
+                  "kind": "enum",
+                  "values": ["USD", "EUR", "GBP", "TRY"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "supernova.api_key": {
+      "kind": "credential",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "label": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1
+                }
+              },
+              "restrictions": {
+                "schema": {
+                  "kind": "array",
+                  "items": {
+                    "kind": "ref",
+                    "name": "niyam.Policy",
+                    "version": 1
+                  }
+                },
+                "default": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "supernova.organization": {
+      "kind": "resource",
+      "versions": {
+        "1": {
+          "since": "2026-11-01",
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "slug": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 2,
+                  "maxLength": 40
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "supernova.user": {
+      "kind": "resource",
+      "versions": {
+        "1": {
+          "schema": {
+            "kind": "object",
+            "fields": {
+              "displayName": {
+                "schema": {
+                  "kind": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "avatarUrl": {
+                "schema": {
+                  "kind": "string",
+                  "format": "uri"
+                },
+                "optional": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

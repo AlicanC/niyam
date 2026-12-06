@@ -1,94 +1,84 @@
-import { actor, defineAction, defineEvent, type Schema } from "@niyam/core";
+import { actor, NotPermittedError, type Platform, SchemaError } from "@niyam/core";
+import { createOrganization } from "@supernova/accounts";
+import { ApiKey, Organization, User } from "@supernova/core";
+import { postPublished, publishPost } from "@supernova/news";
+import { createSupernova } from "@supernova/platform";
 
-import { NotPermittedError, Platform } from "./support/platform.js";
-
-interface NewsPost {
-  gameId: string;
-  title: string;
-}
-
-const newsPost: Schema<NewsPost> = {
-  parse(input) {
-    if (
-      typeof input !== "object" ||
-      input === null ||
-      !("gameId" in input) ||
-      !("title" in input) ||
-      typeof input.gameId !== "string" ||
-      typeof input.title !== "string" ||
-      input.title.length === 0
-    ) {
-      throw new TypeError("invalid news post");
-    }
-    return { gameId: input.gameId, title: input.title };
-  },
-};
-
-const publishNews = defineAction({ name: "news.publish", input: newsPost });
-const newsPublished = defineEvent({ name: "news.published", payload: newsPost });
-const effect = { event: newsPublished, toPayload: (post: NewsPost) => post };
-
-const jc = actor("user", "jc");
-const mallory = actor("user", "mallory");
-const starnova = actor("org", "starnova");
-const post = { gameId: "game_1", title: "Patch 1.2 is live" };
+const jc = actor(User, "jc");
+const mallory = actor(User, "mallory");
+const starnova = actor(Organization, "starnova");
+const post = { gameId: "game_1", title: "Patch 1.2 is live", content: "Bug fixes." };
 
 describe("news feed", () => {
   let platform: Platform;
 
-  beforeEach(() => {
-    platform = new Platform();
-    platform.addMember(starnova, jc);
+  beforeEach(async () => {
+    ({ platform } = createSupernova());
+    await platform.perform(
+      createOrganization,
+      { slug: "starnova", name: "Starnova" },
+      { principal: { actor: jc } },
+    );
   });
 
-  it("a user posts a news update as themselves", () => {
-    const event = platform.perform({ actor: jc, via: [] }, publishNews, post, effect);
+  it("a user posts a news update as themselves", async () => {
+    const authors: unknown[] = [];
+    platform.on(postPublished, (payload, envelope) =>
+      authors.push([payload.author, envelope.initiators]),
+    );
 
-    expect(event).toEqual({
-      name: "news.published",
-      payload: post,
-      actor: jc,
-      attributedTo: jc,
-      users: [jc],
+    await platform.perform(publishPost, post, { principal: { actor: jc } });
+
+    expect(authors).toEqual([[jc, [jc]]]);
+  });
+
+  it("a user posts a news update as an organization they belong to", async () => {
+    const seen: unknown[] = [];
+    platform.on(postPublished, (payload, envelope) =>
+      seen.push([payload.author, envelope.initiators]),
+    );
+
+    await platform.perform(publishPost, post, { principal: { actor: starnova, via: [jc] } });
+
+    // Shown as the org, but never hiding the human behind it.
+    expect(seen).toEqual([[starnova, [jc]]]);
+  });
+
+  it("acts as the organization but attributes the post to the user", async () => {
+    const authors: unknown[] = [];
+    platform.on(postPublished, (payload) => authors.push(payload.author));
+
+    await platform.perform(publishPost, post, {
+      principal: { actor: starnova, via: [jc] },
+      attributeTo: "initiator",
     });
+
+    expect(authors).toEqual([jc]);
   });
 
-  it("a user posts a news update as an organization they belong to", () => {
-    const event = platform.perform({ actor: starnova, via: [jc] }, publishNews, post, effect);
-
-    expect(event.actor).toEqual(starnova);
-    expect(event.attributedTo).toEqual(starnova);
-    // Acting as the org never hides the human behind it.
-    expect(event.users).toEqual([jc]);
-  });
-
-  it("a user acts as the organization but attributes the post to themselves", () => {
-    const event = platform.perform({ actor: starnova, via: [jc] }, publishNews, post, effect, {
-      attributeTo: "user",
+  it("records the api key a request was made with", async () => {
+    await platform.perform(publishPost, post, {
+      principal: { actor: starnova, via: [jc], credential: { kind: ApiKey.name, id: "key_123" } },
     });
 
-    expect(event.actor).toEqual(starnova);
-    expect(event.attributedTo).toEqual(jc);
+    const [, published] = platform.events();
+    expect(published?.principal.credential).toEqual({ kind: "supernova.api_key", id: "key_123" });
+    expect(published?.initiators).toEqual([jc]);
   });
 
-  it("an org api key still traces back to the user who created it", () => {
-    const key = actor("api_key", "key_123");
-    const event = platform.perform({ actor: starnova, via: [jc, key] }, publishNews, post, effect);
-
-    expect(event.users).toEqual([jc]);
+  it("rejects acting as an organization the user does not belong to", async () => {
+    await expect(
+      platform.perform(publishPost, post, { principal: { actor: starnova, via: [mallory] } }),
+    ).rejects.toThrow(NotPermittedError);
+    expect(platform.events().map((e) => e.name)).toEqual(["accounts.organization.created"]);
   });
 
-  it("rejects acting as an organization the user does not belong to", () => {
-    expect(() =>
-      platform.perform({ actor: starnova, via: [mallory] }, publishNews, post, effect),
-    ).toThrow(NotPermittedError);
-    expect(platform.events).toHaveLength(0);
-  });
-
-  it("rejects invalid input before anything is emitted", () => {
-    expect(() =>
-      platform.perform({ actor: jc, via: [] }, publishNews, { gameId: "game_1" }, effect),
-    ).toThrow(TypeError);
-    expect(platform.events).toHaveLength(0);
+  it("rejects invalid input before anything is emitted", async () => {
+    const principal = { actor: jc };
+    const perform = () =>
+      // @ts-expect-error -- title is required
+      platform.perform(publishPost, { gameId: "g", content: "" }, { principal });
+    await expect(perform()).rejects.toThrow(SchemaError);
+    expect(platform.events()).toHaveLength(1);
   });
 });

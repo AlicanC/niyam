@@ -194,13 +194,85 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
-  packages/core: {}
+  examples/supernova/core:
+    dependencies:
+      '@niyam/core':
+        specifier: workspace:*
+        version: link:../../../packages/core
+
+  examples/supernova/platform:
+    dependencies:
+      '@niyam/core':
+        specifier: workspace:*
+        version: link:../../../packages/core
+      '@supernova/accounts':
+        specifier: workspace:*
+        version: link:../services/accounts
+      '@supernova/core':
+        specifier: workspace:*
+        version: link:../core
+      '@supernova/news':
+        specifier: workspace:*
+        version: link:../services/news
+      '@supernova/store':
+        specifier: workspace:*
+        version: link:../services/store
+
+  examples/supernova/services/accounts:
+    dependencies:
+      '@niyam/core':
+        specifier: workspace:*
+        version: link:../../../../packages/core
+      '@supernova/core':
+        specifier: workspace:*
+        version: link:../../core
+
+  examples/supernova/services/news:
+    dependencies:
+      '@niyam/core':
+        specifier: workspace:*
+        version: link:../../../../packages/core
+      '@supernova/core':
+        specifier: workspace:*
+        version: link:../../core
+
+  examples/supernova/services/store:
+    dependencies:
+      '@niyam/core':
+        specifier: workspace:*
+        version: link:../../../../packages/core
+      '@supernova/core':
+        specifier: workspace:*
+        version: link:../../core
+
+  packages/core:
+    dependencies:
+      '@niyam/rupa':
+        specifier: workspace:*
+        version: link:../rupa
+
+  packages/rupa: {}
 
   tests:
     dependencies:
       '@niyam/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@supernova/accounts':
+        specifier: workspace:*
+        version: link:../examples/supernova/services/accounts
+      '@supernova/core':
+        specifier: workspace:*
+        version: link:../examples/supernova/core
+      '@supernova/news':
+        specifier: workspace:*
+        version: link:../examples/supernova/services/news
+      '@supernova/platform':
+        specifier: workspace:*
+        version: link:../examples/supernova/platform
+      '@supernova/store':
+        specifier: workspace:*
+        version: link:../examples/supernova/services/store
 
 packages:
 

@@ -1,0 +1,21 @@
+{
+  "name": "@supernova/platform",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Supernova: all services composed into one platform.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@niyam/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@niyam/core": "workspace:*",
+    "@supernova/accounts": "workspace:*",
+    "@supernova/core": "workspace:*",
+    "@supernova/news": "workspace:*",
+    "@supernova/store": "workspace:*"
+  }
+}

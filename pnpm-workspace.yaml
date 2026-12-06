@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+  - tests
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false

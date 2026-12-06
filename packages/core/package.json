@@ -1,0 +1,22 @@
+{
+  "name": "@niyam/core",
+  "version": "0.0.0",
+  "description": "Actors, actions, events, state, rulesets and approvals.",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "!dist/**/*.test.*"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "@niyam/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "jest --rootDir ../.. --selectProjects core"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "niyam-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test",
+    "clean": "rm -rf packages/*/dist tests/dist packages/*/*.tsbuildinfo tests/*.tsbuildinfo coverage",
+    "test:e2e": "jest --selectProjects e2e"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.16.30",
+    "@swc/jest": "^0.2.39",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "jest": "^30.5.2",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

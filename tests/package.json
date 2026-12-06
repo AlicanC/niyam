@@ -1,0 +1,11 @@
+{
+  "name": "@niyam/tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "jest --rootDir .. --selectProjects e2e"
+  },
+  "dependencies": {
+    "@niyam/core": "workspace:*"
+  }
+}

@@ -1,13 +1,29 @@
 {
   "extends": "../../../tsconfig.base.json",
-  "compilerOptions": { "rootDir": "src", "outDir": "dist", "types": ["node", "jest"] },
-  "include": ["src"],
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["node", "jest"]
+  },
+  "include": ["src/**/*.ts"],
   "references": [
-    { "path": "../../../packages/rupa" },
-    { "path": "../../../packages/core" },
-    { "path": "../core" },
-    { "path": "../services/accounts" },
-    { "path": "../services/news" },
-    { "path": "../services/store" }
+    {
+      "path": "../../../packages/rupa"
+    },
+    {
+      "path": "../../../packages/core"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../services/accounts"
+    },
+    {
+      "path": "../services/news"
+    },
+    {
+      "path": "../services/store"
+    }
   ]
 }

@@ -35,6 +35,7 @@ pnpm test       # jest (all packages + e2e)
 pnpm test:e2e   # only the scenarios in tests/e2e
 pnpm lint       # oxlint, type-aware (on tsrs-lint)
 pnpm fmt        # oxfmt
+pnpm check:dist # after build: dist is ESM-only and loads via import() and require()
 ```
 
 A husky pre-commit hook runs `fmt:check`, `lint` and `typecheck` on the whole working tree (about a second); `pnpm
@@ -46,6 +47,14 @@ and typechecks, oxlint's type-aware rules run on `tsrs-lint`, and VS Code's lang
 
 Open the repo in VS Code and install the recommended extensions: oxc formats every file type oxfmt supports and
 applies safe lint fixes on save; TypeScript (Native Preview) runs the tsrs language server from `node_modules`.
+
+### Modules
+
+Every package is `"type": "module"` and builds to ESM only; there is no CommonJS output and no `require` export
+condition. CommonJS consumers still work through Node's `require(esm)` (Node 20.19+ / 22.12+), which needs packages to
+avoid top-level `await`. oxlint rejects `require`/`module.exports` everywhere except `.cjs`/`.cts` files, which stay
+available for tooling but are never compiled into `dist` (tsconfigs include only `*.ts`). `pnpm check:dist` verifies
+all of this against the built output, including loading each package both ways.
 
 ### Adding a package
 

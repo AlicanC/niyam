@@ -14,7 +14,8 @@
     "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test",
     "clean": "rm -rf packages/*/dist examples/supernova/*/dist examples/supernova/services/*/dist coverage && find packages examples tests -name node_modules -prune -o -name \"*.tsbuildinfo\" -exec rm -f {} +",
     "test:e2e": "jest --selectProjects e2e",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:dist": "./scripts/check-dist.mjs"
   },
   "devDependencies": {
     "@swc/core": "^1.16.30",

@@ -5,6 +5,10 @@
     "outDir": "dist",
     "types": ["node", "jest"]
   },
-  "include": ["src"],
-  "references": [{ "path": "../rupa" }]
+  "include": ["src/**/*.ts"],
+  "references": [
+    {
+      "path": "../rupa"
+    }
+  ]
 }

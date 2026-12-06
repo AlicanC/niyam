@@ -37,6 +37,9 @@ pnpm lint       # oxlint, type-aware (on tsrs-lint)
 pnpm fmt        # oxfmt
 ```
 
+A husky pre-commit hook runs `fmt:check`, `lint` and `typecheck` on the whole working tree (about a second); `pnpm
+install` sets it up. Fix what it reports rather than skipping it with `--no-verify`.
+
 TypeScript tooling runs on [tsrs](https://github.com/oxc-project/tsrs), the Rust port of TypeScript 7: `tsrs` compiles
 and typechecks, oxlint's type-aware rules run on `tsrs-lint`, and VS Code's language server is tsrs. There is no
 `typescript` package.

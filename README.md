@@ -18,6 +18,9 @@ examples/
     core-v1/     @supernova/core-v1 — shared actors, credentials, types (Money) and releases
     services/    @supernova/{accounts,news,store}-v1 — each extends core with its own actions/events
     platform-v1/ @supernova/platform-v1 — composes the services; holds niyam.lock.json
+    apps/
+      admin-v1/  @supernova/admin-v1 — admin panel (TanStack Start); depends on platform-v1 only
+      portal-v1/ @supernova/portal-v1 — web portal (Next.js); depends on platform-v1 only
 tests/         end-to-end scenarios against the public package APIs
 docs/          design notes: docs/versioning.md, docs/entities-and-relations.md
 ```
@@ -37,6 +40,7 @@ pnpm test:e2e   # only the scenarios in tests/e2e
 pnpm lint       # oxlint, type-aware (on tsrs-lint)
 pnpm fmt        # oxfmt
 pnpm check:dist # after build: dist is ESM-only and loads via import() and require()
+pnpm build:apps # after build: production builds of the example apps
 ```
 
 A husky pre-commit hook runs `fmt:check`, `lint` and `typecheck` on the whole working tree (about a second); `pnpm
@@ -56,6 +60,18 @@ condition. CommonJS consumers still work through Node's `require(esm)` (Node 20.
 avoid top-level `await`. oxlint rejects `require`/`module.exports` everywhere except `.cjs`/`.cts` files, which stay
 available for tooling but are never compiled into `dist` (tsconfigs include only `*.ts`). `pnpm check:dist` verifies
 all of this against the built output, including loading each package both ways.
+
+### Apps
+
+The example apps consume `@supernova/platform-v1` only. pnpm makes undeclared packages unresolvable, and oxlint
+rejects imports of `@niyam/*` or other `@supernova/*` packages from `examples/supernova/apps/**`; anything an app needs
+should be exported by the platform package. Apps import the platform's built `dist`, so run `pnpm build` first (or
+`tsrs -b --watch` while developing). Each has a server-only `GET /api/health` that reads from the platform; pages
+render nothing yet.
+
+Next.js wants a `typescript` package it would install on its own. The portal instead aliases
+`@typescript/native-preview` to tsrs and sets `experimental.useTypeScriptCli: false`, so Next accepts tsrs and the repo
+keeps one TypeScript implementation; type errors are caught by `pnpm typecheck`, not `next build`.
 
 ### Adding a package
 

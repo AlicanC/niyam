@@ -12,10 +12,11 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test",
-    "clean": "rm -rf packages/*/dist examples/supernova/*/dist examples/supernova/services/*/dist coverage && find packages examples tests -name node_modules -prune -o -name \"*.tsbuildinfo\" -exec rm -f {} +",
+    "clean": "rm -rf packages/*/dist examples/supernova/*/dist examples/supernova/services/*/dist examples/supernova/apps/*/dist examples/supernova/apps/*/.next coverage && find packages examples tests -name node_modules -prune -o -name \"*.tsbuildinfo\" -exec rm -f {} +",
     "test:e2e": "jest --selectProjects e2e",
     "prepare": "husky",
-    "check:dist": "./scripts/check-dist.mjs"
+    "check:dist": "./scripts/check-dist.mjs",
+    "build:apps": "pnpm --filter './examples/supernova/apps/*' build"
   },
   "devDependencies": {
     "@swc/core": "^1.16.30",

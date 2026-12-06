@@ -4,5 +4,12 @@
   "semi": true,
   "singleQuote": false,
   "trailingComma": "all",
-  "ignorePatterns": ["pnpm-lock.yaml", "**/dist/**", "**/coverage/**"]
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/routeTree.gen.ts",
+    "**/.next/**",
+    "**/next-env.d.ts"
+  ]
 }

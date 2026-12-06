@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import", "jest", "promise", "node"],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "jest", "promise", "node", "react"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn",
@@ -23,6 +23,7 @@
     "eqeqeq": "error",
     "typescript/consistent-return": "off",
     "consistent-return": "off",
+    "react/react-in-jsx-scope": "off",
     "import/no-commonjs": "error",
     "unicorn/prefer-module": "error",
     "typescript/no-require-imports": "error",
@@ -44,7 +45,29 @@
         "typescript/no-require-imports": "off",
         "typescript/no-var-requires": "off"
       }
+    },
+    {
+      "files": ["examples/supernova/apps/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@niyam/*", "@supernova/*", "!@supernova/platform-v1"],
+                "message": "Apps depend on @supernova/platform-v1 only; expose what they need from the platform package."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
-  "ignorePatterns": ["**/dist/**", "**/coverage/**"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/coverage/**",
+    "**/routeTree.gen.ts",
+    "**/.next/**",
+    "**/next-env.d.ts"
+  ]
 }

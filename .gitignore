@@ -1,5 +1,11 @@
 node_modules/
 dist/
+# app build output and generated files
+.next/
+next-env.d.ts
+.tanstack/
+.output/
+.vinxi/
 coverage/
 *.tsbuildinfo
 .DS_Store

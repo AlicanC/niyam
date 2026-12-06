@@ -23,6 +23,12 @@
       "path": "./examples/supernova/platform-v1"
     },
     {
+      "path": "./examples/supernova/apps/admin-v1"
+    },
+    {
+      "path": "./examples/supernova/apps/portal-v1"
+    },
+    {
       "path": "./tests"
     }
   ]

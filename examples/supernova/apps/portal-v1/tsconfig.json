@@ -1,0 +1,22 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": ["node"],
+    "rootDir": ".",
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "next.config.ts"],
+  "references": [
+    { "path": "../../platform-v1" },
+    { "path": "../../core-v1" },
+    { "path": "../../services/accounts-v1" },
+    { "path": "../../services/news-v1" },
+    { "path": "../../services/store-v1" },
+    { "path": "../../../../packages/core" },
+    { "path": "../../../../packages/rupa" }
+  ]
+}

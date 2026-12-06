@@ -1,8 +1,8 @@
 import { actor, NotPermittedError, type Platform, SchemaError } from "@niyam/core";
-import { createOrganization } from "@supernova/accounts";
-import { ApiKey, Organization, User } from "@supernova/core";
-import { postPublished, publishPost } from "@supernova/news";
-import { createSupernova } from "@supernova/platform";
+import { createOrganization } from "@supernova/accounts-v1";
+import { ApiKey, Organization, User } from "@supernova/core-v1";
+import { postPublished, publishPost } from "@supernova/news-v1";
+import { createSupernova } from "@supernova/platform-v1";
 
 const jc = actor(User, "jc");
 const mallory = actor(User, "mallory");

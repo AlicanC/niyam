@@ -194,56 +194,56 @@ importers:
         specifier: 7.1.0-rc.1
         version: 7.1.0-rc.1
 
-  examples/supernova/core:
+  examples/supernova/core-v1:
     dependencies:
       '@niyam/core':
         specifier: workspace:*
         version: link:../../../packages/core
 
-  examples/supernova/platform:
+  examples/supernova/platform-v1:
     dependencies:
       '@niyam/core':
         specifier: workspace:*
         version: link:../../../packages/core
-      '@supernova/accounts':
+      '@supernova/accounts-v1':
         specifier: workspace:*
-        version: link:../services/accounts
-      '@supernova/core':
+        version: link:../services/accounts-v1
+      '@supernova/core-v1':
         specifier: workspace:*
-        version: link:../core
-      '@supernova/news':
+        version: link:../core-v1
+      '@supernova/news-v1':
         specifier: workspace:*
-        version: link:../services/news
-      '@supernova/store':
+        version: link:../services/news-v1
+      '@supernova/store-v1':
         specifier: workspace:*
-        version: link:../services/store
+        version: link:../services/store-v1
 
-  examples/supernova/services/accounts:
+  examples/supernova/services/accounts-v1:
     dependencies:
       '@niyam/core':
         specifier: workspace:*
         version: link:../../../../packages/core
-      '@supernova/core':
+      '@supernova/core-v1':
         specifier: workspace:*
-        version: link:../../core
+        version: link:../../core-v1
 
-  examples/supernova/services/news:
+  examples/supernova/services/news-v1:
     dependencies:
       '@niyam/core':
         specifier: workspace:*
         version: link:../../../../packages/core
-      '@supernova/core':
+      '@supernova/core-v1':
         specifier: workspace:*
-        version: link:../../core
+        version: link:../../core-v1
 
-  examples/supernova/services/store:
+  examples/supernova/services/store-v1:
     dependencies:
       '@niyam/core':
         specifier: workspace:*
         version: link:../../../../packages/core
-      '@supernova/core':
+      '@supernova/core-v1':
         specifier: workspace:*
-        version: link:../../core
+        version: link:../../core-v1
 
   packages/core:
     dependencies:
@@ -258,21 +258,21 @@ importers:
       '@niyam/core':
         specifier: workspace:*
         version: link:../packages/core
-      '@supernova/accounts':
+      '@supernova/accounts-v1':
         specifier: workspace:*
-        version: link:../examples/supernova/services/accounts
-      '@supernova/core':
+        version: link:../examples/supernova/services/accounts-v1
+      '@supernova/core-v1':
         specifier: workspace:*
-        version: link:../examples/supernova/core
-      '@supernova/news':
+        version: link:../examples/supernova/core-v1
+      '@supernova/news-v1':
         specifier: workspace:*
-        version: link:../examples/supernova/services/news
-      '@supernova/platform':
+        version: link:../examples/supernova/services/news-v1
+      '@supernova/platform-v1':
         specifier: workspace:*
-        version: link:../examples/supernova/platform
-      '@supernova/store':
+        version: link:../examples/supernova/platform-v1
+      '@supernova/store-v1':
         specifier: workspace:*
-        version: link:../examples/supernova/services/store
+        version: link:../examples/supernova/services/store-v1
 
 packages:
 

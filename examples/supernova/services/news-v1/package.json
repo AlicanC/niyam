@@ -1,8 +1,8 @@
 {
-  "name": "@supernova/platform",
+  "name": "@supernova/news-v1",
   "version": "0.0.0",
   "private": true,
-  "description": "Supernova: all services composed into one platform.",
+  "description": "Supernova news service.",
   "type": "module",
   "exports": {
     ".": {
@@ -13,9 +13,6 @@
   },
   "dependencies": {
     "@niyam/core": "workspace:*",
-    "@supernova/accounts": "workspace:*",
-    "@supernova/core": "workspace:*",
-    "@supernova/news": "workspace:*",
-    "@supernova/store": "workspace:*"
+    "@supernova/core-v1": "workspace:*"
   }
 }

@@ -1,8 +1,8 @@
 {
-  "name": "@supernova/core",
+  "name": "@supernova/store-v1",
   "version": "0.0.0",
   "private": true,
-  "description": "Supernova's shared actors, credentials, types and releases.",
+  "description": "Supernova store service.",
   "type": "module",
   "exports": {
     ".": {
@@ -12,6 +12,7 @@
     }
   },
   "dependencies": {
-    "@niyam/core": "workspace:*"
+    "@niyam/core": "workspace:*",
+    "@supernova/core-v1": "workspace:*"
   }
 }

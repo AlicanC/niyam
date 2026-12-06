@@ -1,8 +1,8 @@
 import { actor, type EventEnvelope } from "@niyam/core";
-import { Release, User } from "@supernova/core";
-import { postPublished, publishPost } from "@supernova/news";
-import { createSupernova } from "@supernova/platform";
-import { purchaseCompleted, purchaseGame } from "@supernova/store";
+import { Release, User } from "@supernova/core-v1";
+import { postPublished, publishPost } from "@supernova/news-v1";
+import { createSupernova } from "@supernova/platform-v1";
+import { purchaseCompleted, purchaseGame } from "@supernova/store-v1";
 
 const jc = { actor: actor(User, "jc") };
 const launch = { release: Release.Launch };

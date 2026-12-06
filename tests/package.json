@@ -7,10 +7,10 @@
   },
   "dependencies": {
     "@niyam/core": "workspace:*",
-    "@supernova/accounts": "workspace:*",
-    "@supernova/core": "workspace:*",
-    "@supernova/news": "workspace:*",
-    "@supernova/platform": "workspace:*",
-    "@supernova/store": "workspace:*"
+    "@supernova/accounts-v1": "workspace:*",
+    "@supernova/core-v1": "workspace:*",
+    "@supernova/news-v1": "workspace:*",
+    "@supernova/platform-v1": "workspace:*",
+    "@supernova/store-v1": "workspace:*"
   }
 }

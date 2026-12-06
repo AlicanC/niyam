@@ -1,8 +1,8 @@
 packages:
   - packages/*
   - tests
-  - examples/supernova/core
-  - examples/supernova/platform
+  - examples/supernova/core-v1
+  - examples/supernova/platform-v1
   - examples/supernova/services/*
 allowBuilds:
   "@parcel/watcher": false

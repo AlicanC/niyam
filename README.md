@@ -13,10 +13,10 @@ packages/
                derived compatibility migrations (no niyam dependency)
   core/        @niyam/core — actors, credentials, actions, events, modules, platforms, lock files
 examples/
-  supernova/   a Steam-like platform built on niyam
-    core/      @supernova/core — shared actors, credentials, types (Money) and releases
-    services/  @supernova/{accounts,news,store} — each extends core with its own actions/events
-    platform/  @supernova/platform — composes the services; holds niyam.lock.json
+  supernova/     a Steam-like platform built on niyam (v1 of its packages)
+    core-v1/     @supernova/core-v1 — shared actors, credentials, types (Money) and releases
+    services/    @supernova/{accounts,news,store}-v1 — each extends core with its own actions/events
+    platform-v1/ @supernova/platform-v1 — composes the services; holds niyam.lock.json
 tests/         end-to-end scenarios against the public package APIs
 docs/          design notes (start with docs/versioning.md)
 ```
@@ -70,11 +70,11 @@ Packages import each other as `@niyam/<name>`. TypeScript and oxlint resolve the
 ### End-to-end tests
 
 `tests/` is a private workspace package. Scenarios live in `tests/e2e/*.e2e.test.ts` and may only
-import packages by their public name (`@niyam/core`, `@supernova/platform`), the way a real consumer
+import packages by their public name (`@niyam/core`, `@supernova/platform-v1`), the way a real consumer
 would.
 
 ### Lock file
 
-`examples/supernova/platform/niyam.lock.json` records every released API version. Its test fails
+`examples/supernova/platform-v1/niyam.lock.json` records every released API version. Its test fails
 if a released version changes, and when new versions or releases haven't been recorded yet. Record
 additions with `UPDATE_NIYAM_LOCK=1 pnpm test`.

@@ -14,16 +14,16 @@
       "path": "../../../packages/core"
     },
     {
-      "path": "../core"
+      "path": "../core-v1"
     },
     {
-      "path": "../services/accounts"
+      "path": "../services/accounts-v1"
     },
     {
-      "path": "../services/news"
+      "path": "../services/news-v1"
     },
     {
-      "path": "../services/store"
+      "path": "../services/store-v1"
     }
   ]
 }

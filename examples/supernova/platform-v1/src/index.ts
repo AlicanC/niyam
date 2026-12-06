@@ -1,8 +1,8 @@
 import { definePlatform, NotPermittedError, type Platform, sameActor } from "@niyam/core";
-import { type Accounts, createAccountsService } from "@supernova/accounts";
-import { Organization, releases, User } from "@supernova/core";
-import { createNewsService } from "@supernova/news";
-import { createStoreService, type Price } from "@supernova/store";
+import { type Accounts, createAccountsService } from "@supernova/accounts-v1";
+import { Organization, releases, User } from "@supernova/core-v1";
+import { createNewsService } from "@supernova/news-v1";
+import { createStoreService, type Price } from "@supernova/store-v1";
 
 export interface Supernova {
   readonly platform: Platform;

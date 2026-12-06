@@ -11,7 +11,7 @@ import {
   r,
   type Service,
 } from "@niyam/core";
-import { Organization, Release, supernovaCore, User } from "@supernova/core";
+import { Organization, Release, supernovaCore, User } from "@supernova/core-v1";
 
 export const updateProfile = defineAction("accounts.profile.update", {
   description: "Change the acting user's display name or avatar.",

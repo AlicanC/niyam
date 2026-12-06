@@ -9,7 +9,7 @@ import {
   r,
   type Service,
 } from "@niyam/core";
-import { Money, Release, supernovaCore } from "@supernova/core";
+import { Money, Release, supernovaCore } from "@supernova/core-v1";
 
 /**
  * Buy a game. v2 (Winter) only moves the price to `Money` v2; no migration is written

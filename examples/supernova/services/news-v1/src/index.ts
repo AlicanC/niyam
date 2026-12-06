@@ -8,7 +8,7 @@ import {
   r,
   type Service,
 } from "@niyam/core";
-import { Release, supernovaCore } from "@supernova/core";
+import { Release, supernovaCore } from "@supernova/core-v1";
 
 /**
  * Publish a post to a game's news feed, as whoever the principal acts as.

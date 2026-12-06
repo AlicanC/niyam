@@ -8,19 +8,19 @@
       "path": "./packages/core"
     },
     {
-      "path": "./examples/supernova/core"
+      "path": "./examples/supernova/core-v1"
     },
     {
-      "path": "./examples/supernova/services/accounts"
+      "path": "./examples/supernova/services/accounts-v1"
     },
     {
-      "path": "./examples/supernova/services/news"
+      "path": "./examples/supernova/services/news-v1"
     },
     {
-      "path": "./examples/supernova/services/store"
+      "path": "./examples/supernova/services/store-v1"
     },
     {
-      "path": "./examples/supernova/platform"
+      "path": "./examples/supernova/platform-v1"
     },
     {
       "path": "./tests"

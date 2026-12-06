@@ -20,7 +20,9 @@
     "typescript/consistent-type-imports": "error",
     "typescript/no-explicit-any": "error",
     "import/no-cycle": "error",
-    "eqeqeq": "error"
+    "eqeqeq": "error",
+    "typescript/consistent-return": "off",
+    "consistent-return": "off"
   },
   "overrides": [
     {

@@ -22,9 +22,10 @@ fn temp_dir(name: &str) -> PathBuf {
     dir
 }
 
-/// A project like examples/supernova-2, without its domain and address range.
-fn fixture() -> lokasetu::Result<PathBuf> {
-    let dir = temp_dir("project");
+/// A project like examples/supernova-2, without its domain and address range. Each test
+/// passes its own name: tests run in parallel and must not share a directory.
+fn fixture(name: &str) -> lokasetu::Result<PathBuf> {
+    let dir = temp_dir(&format!("project-{name}"));
     std::fs::create_dir_all(&dir)?;
     std::fs::write(
         dir.join("resources.ndl"),
@@ -69,7 +70,7 @@ async fn https_get(port: u16, root: CertificateDer<'static>) -> lokasetu::Result
 #[tokio::test]
 async fn deploys_the_example_and_serves_hello_world() -> lokasetu::Result<()> {
     let ca = temp_ca("deploy")?;
-    let project = project::load(&fixture()?)?;
+    let project = project::load(&fixture("deploy")?)?;
     let deployment = deploy(
         &project,
         &Certificates {
@@ -119,7 +120,7 @@ async fn a_root_constrained_to_localhost_still_issues_working_certificates() -> 
     let ca = temp_ca("reload")?;
     let (reloaded, created) = DevCa::load_or_create(&ca.dir)?;
     assert!(!created);
-    let project = project::load(&fixture()?)?;
+    let project = project::load(&fixture("reload")?)?;
     let deployment = deploy(
         &project,
         &Certificates {

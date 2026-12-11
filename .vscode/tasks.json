@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build NDL extension",
+      "type": "shell",
+      "command": "cargo build -p ndl-lsp && pnpm --filter ndl-vscode build",
+      "problemMatcher": ["$rustc"]
+    }
+  ]
+}

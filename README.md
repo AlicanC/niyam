@@ -18,6 +18,9 @@ crates/
                            Let's Encrypt certificates via Cloudflare DNS
   lokasetu-provider/       the Provider trait and what providers hand out (machines, addresses)
   lokasetu-provider-fake/  a provider that runs everything on this machine
+  ndl-lsp/                 the NDL language server and formatter (Rust), on Lokasetu's parser and checks
+editors/
+  vscode/      the NDL extension for VS Code: highlighting, plus a client for ndl-lsp
 examples/
   supernova/     a Steam-like platform built on niyam (v1 of its packages)
     core-v1/     @supernova/core-v1 — shared actors, credentials, types (Money) and releases
@@ -63,6 +66,25 @@ cargo test                            # also in CI, with cargo fmt --check and c
 - Without a `domain`, services get certificates from a development root in `~/.lokasetu/ca`
   (`lokasetu ca` shows how to trust it), name-constrained to localhost, 127.0.0.0/8 and ::1.
   Without an address range, each service gets a port on 127.0.0.1.
+
+### Editing NDL
+
+`crates/ndl-lsp` is a language server for `.ndl` files: diagnostics from Lokasetu's parser and
+project checks (across imports, from unsaved buffers), completion, hover, go to definition,
+outline, folding and formatting. `editors/vscode` is the VS Code extension that runs it and
+highlights NDL. Formatting is canonical (four-space indents, one statement per line, `{` on the
+statement's line) and runs on save.
+
+```sh
+cargo build -p ndl-lsp   # then run "NDL extension" from VS Code's Run and Debug view
+cd editors/vscode && ./scripts/package.mjs   # or build a .vsix for this machine, then:
+code --install-extension editors/vscode/ndl-vscode-0.0.0.vsix
+cargo run -p ndl-lsp -- fmt --check examples/supernova-2/*.ndl   # also in CI; drop --check to fix
+```
+
+The extension runs the server it was packaged with, else `target/{release,debug}/ndl-lsp` in the
+workspace (whichever is newer), else `ndl-lsp` on `PATH`; `ndl.server.path` overrides all three.
+After rebuilding the server, run **NDL: Restart Language Server**.
 
 ## Development
 

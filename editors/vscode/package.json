@@ -1,0 +1,95 @@
+{
+  "name": "ndl-vscode",
+  "displayName": "NDL",
+  "version": "0.0.0",
+  "private": true,
+  "description": "NDL (Lokasetu) language support: highlighting, diagnostics, completion, formatting.",
+  "categories": [
+    "Formatters",
+    "Programming Languages"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AlicanC/niyam",
+    "directory": "editors/vscode"
+  },
+  "publisher": "niyam",
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --outfile=dist/extension.cjs --sourcemap",
+    "watch": "pnpm build --watch",
+    "package": "./scripts/package.mjs"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/vscode": "1.100.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "ndl",
+        "aliases": [
+          "NDL",
+          "ndl"
+        ],
+        "extensions": [
+          ".ndl"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ndl",
+        "scopeName": "source.ndl",
+        "path": "./syntaxes/ndl.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "NDL",
+      "properties": {
+        "ndl.server.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the `ndl-lsp` binary. Relative paths are resolved against the first workspace folder. When empty, the extension uses the binary it was packaged with, then `target/release/ndl-lsp` or `target/debug/ndl-lsp` in a workspace folder (whichever is newer), then `ndl-lsp` on `PATH`."
+        },
+        "ndl.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Log the messages between VS Code and the NDL language server."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[ndl]": {
+        "editor.defaultFormatter": "niyam.ndl-vscode",
+        "editor.formatOnSave": true,
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4,
+        "editor.wordBasedSuggestions": "off"
+      }
+    },
+    "commands": [
+      {
+        "command": "ndl.restartServer",
+        "title": "Restart Language Server",
+        "category": "NDL"
+      }
+    ]
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  }
+}

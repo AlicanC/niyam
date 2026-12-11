@@ -1,0 +1,146 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "NDL",
+  "scopeName": "source.ndl",
+  "fileTypes": ["ndl"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#import" },
+    { "include": "#provider" },
+    { "include": "#declaration" },
+    { "include": "#region-reference" },
+    { "include": "#http" },
+    { "include": "#domain" },
+    { "include": "#limit" },
+    { "include": "#keyword" },
+    { "include": "#builtin" },
+    { "include": "#string" },
+    { "include": "#number" },
+    { "include": "#punctuation" },
+    { "include": "#identifier" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.double-slash.ndl",
+      "begin": "//",
+      "beginCaptures": { "0": { "name": "punctuation.definition.comment.ndl" } },
+      "end": "$"
+    },
+    "import": {
+      "comment": "import resources.ndl, or import \"path\"",
+      "match": "(?<![\\w-])(import)(?![\\w-])(?:[ \\t]+([^\\s\"/][^\\s]*|\\.[^\\s]*))?",
+      "captures": {
+        "1": { "name": "keyword.control.import.ndl" },
+        "2": { "name": "string.unquoted.path.ndl" }
+      }
+    },
+    "provider": {
+      "comment": "provider NAME: KIND",
+      "match": "(?<![\\w-])(provider)\\s+([A-Za-z_][\\w-]*)\\s*(:)\\s*([A-Za-z_][\\w-]*)?",
+      "captures": {
+        "1": { "name": "keyword.other.provider.ndl" },
+        "2": { "name": "entity.name.namespace.provider.ndl" },
+        "3": { "name": "punctuation.separator.colon.ndl" },
+        "4": { "name": "support.type.provider-kind.ndl" }
+      }
+    },
+    "declaration": {
+      "patterns": [
+        {
+          "match": "(?<![\\w-])(platform)\\s+([A-Za-z_][\\w-]*)",
+          "captures": {
+            "1": { "name": "keyword.other.platform.ndl" },
+            "2": { "name": "entity.name.namespace.platform.ndl" }
+          }
+        },
+        {
+          "match": "(?<![\\w-])(service)\\s+([A-Za-z_][\\w-]*)",
+          "captures": {
+            "1": { "name": "keyword.other.service.ndl" },
+            "2": { "name": "entity.name.type.class.service.ndl" }
+          }
+        },
+        {
+          "comment": "region NAME { in a provider",
+          "match": "(?<![\\w-])(region)\\s+([A-Za-z_][\\w-]*)(?=\\s*\\{)",
+          "captures": {
+            "1": { "name": "keyword.other.region.ndl" },
+            "2": { "name": "entity.name.type.region.ndl" }
+          }
+        }
+      ]
+    },
+    "region-reference": {
+      "comment": "region PROVIDER.REGION in a service",
+      "match": "(?<![\\w-])(region)\\s+([A-Za-z_][\\w-]*)(?:\\s*(\\.)\\s*([A-Za-z_][\\w-]*))?",
+      "captures": {
+        "1": { "name": "keyword.other.region.ndl" },
+        "2": { "name": "entity.name.namespace.provider.ndl" },
+        "3": { "name": "punctuation.accessor.ndl" },
+        "4": { "name": "entity.name.type.region.ndl" }
+      }
+    },
+    "http": {
+      "comment": "http NAME(PARAM)",
+      "match": "(?<![\\w-])(http)\\s+([A-Za-z_][\\w-]*)\\s*(\\()\\s*([A-Za-z_][\\w-]*)?\\s*(\\))?",
+      "captures": {
+        "1": { "name": "keyword.other.http.ndl" },
+        "2": { "name": "entity.name.function.handler.ndl" },
+        "3": { "name": "punctuation.definition.parameters.begin.ndl" },
+        "4": { "name": "variable.parameter.ndl" },
+        "5": { "name": "punctuation.definition.parameters.end.ndl" }
+      }
+    },
+    "domain": {
+      "match": "(?<![\\w-])(domain)\\s+([A-Za-z_][\\w.-]*)",
+      "captures": {
+        "1": { "name": "keyword.other.domain.ndl" },
+        "2": { "name": "string.unquoted.domain.ndl" }
+      }
+    },
+    "limit": {
+      "match": "(?<![\\w-])(limit)\\s+([A-Za-z_][\\w-]*)",
+      "captures": {
+        "1": { "name": "keyword.other.limit.ndl" },
+        "2": { "name": "support.constant.resource.ndl" }
+      }
+    },
+    "keyword": {
+      "match": "(?<![\\w-])(import|provider|platform|region|domain|limit|zones|addresses|service|http)(?![\\w-])",
+      "name": "keyword.other.ndl"
+    },
+    "builtin": {
+      "match": "(?<![\\w-])(respond)(?=\\s*\\()",
+      "name": "support.function.builtin.ndl"
+    },
+    "string": {
+      "name": "string.quoted.double.ndl",
+      "begin": "\"",
+      "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ndl" } },
+      "end": "\"|$",
+      "endCaptures": { "0": { "name": "punctuation.definition.string.end.ndl" } },
+      "patterns": [
+        { "match": "\\\\[nt\"\\\\]", "name": "constant.character.escape.ndl" },
+        { "match": "\\\\.?", "name": "invalid.illegal.unknown-escape.ndl" }
+      ]
+    },
+    "number": {
+      "match": "(?<![\\w-])\\d+(?![\\w-])",
+      "name": "constant.numeric.integer.ndl"
+    },
+    "punctuation": {
+      "patterns": [
+        { "match": "[{}]", "name": "punctuation.section.block.ndl" },
+        { "match": "[\\[\\]]", "name": "punctuation.section.brackets.ndl" },
+        { "match": "[()]", "name": "punctuation.section.parens.ndl" },
+        { "match": ",", "name": "punctuation.separator.comma.ndl" },
+        { "match": ":", "name": "punctuation.separator.colon.ndl" },
+        { "match": "\\.", "name": "punctuation.accessor.ndl" }
+      ]
+    },
+    "identifier": {
+      "match": "[A-Za-z_][\\w-]*",
+      "name": "variable.other.ndl"
+    }
+  }
+}

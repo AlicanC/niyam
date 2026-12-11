@@ -5,9 +5,13 @@ packages:
   - examples/supernova/platform-v1
   - examples/supernova/services/*
   - examples/supernova/apps/*
+  - editors/vscode
 allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
+  # Both ship platform binaries as optional dependencies; their install scripts only re-check them.
+  "@vscode/vsce-sign": false
+  esbuild: false
 # tsrs ships TypeScript 7 RCs and fixes faster than pnpm's minimum release age; its native binaries are @tsrs/*.
 minimumReleaseAgeExclude:
   - tsrs

@@ -1,0 +1,24 @@
+// Where Supernova's resources come from, and how many it may take.
+//
+// The fake provider runs everything on this machine. Its regions and zones are made up,
+// so placement works the same way it will with a real provider, and each region hands out
+// addresses from its own loopback range. Providers have no limits of their own: the
+// `limit` lines below are the cap, and a resource without one can't be allocated at all.
+provider local: fake {
+    region eu-north {
+        zones [a, b, c]
+        addresses "127.0.1.0/24"
+    }
+    region us-east {
+        zones [a, b]
+        addresses "127.0.2.0/24"
+    }
+
+    // Services are named SERVICE.PLATFORM.dev.mantra.sh, with a Let's Encrypt certificate
+    // proven through Cloudflare DNS. Settings come from .env.local: CF_Token, CF_Zone_ID,
+    // LE_EMAIL (and ACME_DNS_API=dns_cf).
+    domain dev.mantra.sh
+
+    limit address 1
+    limit machine 1
+}

@@ -1,0 +1,17 @@
+[package]
+name = "lokasetu-provider-fake"
+version = "0.0.0"
+description = "A Lokasetu provider that runs everything on this machine, with made-up regions and zones."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+lokasetu-provider = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread"] }
+
+[lints]
+workspace = true

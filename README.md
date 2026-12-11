@@ -13,6 +13,11 @@ packages/
                with ids and typed references, derived compatibility migrations (no niyam dependency)
   core/        @niyam/core — actors, credentials, actions, events, relations, modules, platforms,
                lock files
+crates/
+  lokasetu/                the Lokasetu host (Rust): NDL parser, deploy, HTTP/3 + HTTPS serving,
+                           Let's Encrypt certificates via Cloudflare DNS
+  lokasetu-provider/       the Provider trait and what providers hand out (machines, addresses)
+  lokasetu-provider-fake/  a provider that runs everything on this machine
 examples/
   supernova/     a Steam-like platform built on niyam (v1 of its packages)
     core-v1/     @supernova/core-v1 — shared actors, credentials, types (Money) and releases
@@ -21,12 +26,43 @@ examples/
     apps/
       admin-v1/  @supernova/admin-v1 — admin panel (TanStack Start); depends on platform-v1 only
       portal-v1/ @supernova/portal-v1 — web portal (Next.js); depends on platform-v1 only
+  supernova-2/   Supernova defined in NDL (platform.ndl), for Lokasetu
 tests/         end-to-end scenarios against the public package APIs
 docs/          design notes: docs/versioning.md, docs/entities-and-relations.md,
                docs/humans-and-accountability.md
 ```
 
-A Rust implementation is planned; it will live under `crates/` alongside `packages/`.
+## Lokasetu
+
+A Lokasetu project is a directory with a `platform.ndl`. `examples/supernova-2` declares a fake
+provider (made-up regions and zones, everything on this machine, a loopback address range per
+region) with a limit of one machine and one address, and a platform with one HTTP service that
+responds `hello world`. Its `domain dev.mantra.sh` names the service
+`hello.supernova.dev.mantra.sh` and gets it a Let's Encrypt certificate through Cloudflare DNS.
+
+```sh
+# once per machine start (macOS): the address the fake provider hands out
+sudo ifconfig lo0 alias 127.0.1.1 up
+# once: map the name to it
+printf '127.0.1.1 hello.supernova.dev.mantra.sh\n' | sudo tee -a /etc/hosts
+
+cd examples/supernova-2 && cargo run -p lokasetu -- deploy
+#   hello  https://hello.supernova.dev.mantra.sh:8443/   <- open it in a browser
+cargo run -p lokasetu -- get https://hello.supernova.dev.mantra.sh:8443/   # the same over HTTP/3
+cargo test                            # also in CI, with cargo fmt --check and clippy -D warnings
+```
+
+- Deploy checks what the platform needs against the provider's `limit` lines before allocating
+  anything. A resource without a limit can't be allocated.
+- Let's Encrypt settings come from `.env.local` (the nearest one up from the project; the
+  environment wins): `CF_Token` (a Cloudflare token that can edit the zone's DNS), `CF_Zone_ID`,
+  `LE_EMAIL`, optionally `ACME_DNS_API=dns_cf`. `LOKASETU_ACME=staging` uses Let's Encrypt's
+  staging environment. Certificates are cached in `~/.lokasetu/certs` and renewed after 30 days.
+- Services listen on one port for HTTP/3 (UDP) and HTTPS (TCP), which advertises HTTP/3 with
+  `alt-svc`. With a public certificate, browsers switch to HTTP/3 on a later request.
+- Without a `domain`, services get certificates from a development root in `~/.lokasetu/ca`
+  (`lokasetu ca` shows how to trust it), name-constrained to localhost, 127.0.0.0/8 and ::1.
+  Without an address range, each service gets a port on 127.0.0.1.
 
 ## Development
 

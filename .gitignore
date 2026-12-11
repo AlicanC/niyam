@@ -12,5 +12,7 @@ coverage/
 /*.local
 # secrets, wherever a project keeps them
 .env*.local
-# rust (future)
+# rust
 target/
+# lokasetu dev certificates
+.lokasetu/

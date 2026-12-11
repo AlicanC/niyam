@@ -9,5 +9,8 @@ next-env.d.ts
 coverage/
 *.tsbuildinfo
 .DS_Store
+/*.local
+# secrets, wherever a project keeps them
+.env*.local
 # rust (future)
 target/

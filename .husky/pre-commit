@@ -1,0 +1,4 @@
+# Checks the whole working tree (fast: ~1s), not just staged files.
+pnpm fmt:check
+pnpm lint
+pnpm typecheck

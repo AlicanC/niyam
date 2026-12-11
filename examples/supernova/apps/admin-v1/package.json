@@ -1,0 +1,25 @@
+{
+  "name": "@supernova/admin-v1",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Supernova admin panel (TanStack Start).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supernova/platform-v1": "workspace:*",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.1"
+  }
+}

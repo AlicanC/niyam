@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+lokasetu-provider = { path = "crates/lokasetu-provider" }
+lokasetu-provider-fake = { path = "crates/lokasetu-provider-fake" }
+tokio = { version = "=1.54.1", features = ["rt"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

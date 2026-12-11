@@ -1,0 +1,36 @@
+{
+  "name": "niyam-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsrs -b --fast",
+    "typecheck": "tsrs -b --fast",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test",
+    "clean": "rm -rf packages/*/dist examples/supernova/*/dist examples/supernova/services/*/dist examples/supernova/apps/*/dist examples/supernova/apps/*/.next coverage && find packages examples tests -name node_modules -prune -o -name \"*.tsbuildinfo\" -exec rm -f {} +",
+    "test:e2e": "jest --selectProjects e2e",
+    "prepare": "husky",
+    "check:dist": "./scripts/check-dist.mjs",
+    "build:apps": "pnpm --filter './examples/supernova/apps/*' build"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.16.30",
+    "@swc/jest": "^0.2.39",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "husky": "9.1.7",
+    "jest": "^30.5.2",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "tsrs": "7.1.0-rc.1"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

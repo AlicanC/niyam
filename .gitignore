@@ -1,0 +1,18 @@
+node_modules/
+dist/
+# app build output and generated files
+.next/
+next-env.d.ts
+.tanstack/
+.output/
+.vinxi/
+coverage/
+*.tsbuildinfo
+.DS_Store
+/*.local
+# secrets, wherever a project keeps them
+.env*.local
+# rust
+target/
+# lokasetu dev certificates
+.lokasetu/

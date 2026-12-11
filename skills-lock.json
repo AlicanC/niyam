@@ -1,0 +1,17 @@
+{
+  "skills": {
+    "commit": {
+      "computedHash": "4bb49edc84bd7e72be207be14ebc5a17452c03731ab4722e330ff97bba3032f5",
+      "skillPath": "skills/commit/SKILL.md",
+      "source": "alicanc/rules",
+      "sourceType": "github"
+    },
+    "nodejs-scripts": {
+      "computedHash": "473aa361a47fba7a3aa992e3bf6061ee7627c1a9768a960ec64aec3a50d175e7",
+      "skillPath": "skills/nodejs-scripts/SKILL.md",
+      "source": "alicanc/rules",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

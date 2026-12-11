@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Opens a VS Code window with the NDL extension from editors/vscode loaded, on this repo.
+      // It runs the language server from target/debug or target/release, whichever is newer.
+      "name": "NDL extension",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/editors/vscode",
+        "${workspaceFolder}"
+      ],
+      "outFiles": ["${workspaceFolder}/editors/vscode/dist/**/*.cjs"],
+      "preLaunchTask": "build NDL extension"
+    }
+  ]
+}

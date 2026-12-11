@@ -1,0 +1,13 @@
+[package]
+name = "lokasetu-provider"
+version = "0.0.0"
+description = "What a Lokasetu provider is: the trait and the resources it hands out."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio = { workspace = true }
+
+[lints]
+workspace = true

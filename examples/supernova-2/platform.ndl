@@ -1,0 +1,12 @@
+import resources.ndl
+
+platform supernova {
+    // An HTTP service takes one machine and one address from its region.
+    service hello {
+        region local.eu-north
+
+        http handle(request) {
+            respond(200, "hello world\n")
+        }
+    }
+}

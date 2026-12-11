@@ -1,0 +1,16 @@
+{
+  "name": "@niyam/tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "jest --rootDir .. --selectProjects e2e"
+  },
+  "dependencies": {
+    "@niyam/core": "workspace:*",
+    "@supernova/accounts-v1": "workspace:*",
+    "@supernova/core-v1": "workspace:*",
+    "@supernova/news-v1": "workspace:*",
+    "@supernova/platform-v1": "workspace:*",
+    "@supernova/store-v1": "workspace:*"
+  }
+}

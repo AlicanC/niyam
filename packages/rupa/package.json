@@ -1,0 +1,30 @@
+{
+  "name": "@niyam/rupa",
+  "version": "0.0.0",
+  "description": "rupa: an introspectable, versioned type system with derived compatibility migrations.",
+  "keywords": [
+    "migration",
+    "schema",
+    "validation",
+    "versioning"
+  ],
+  "license": "MIT",
+  "files": [
+    "dist",
+    "!dist/**/*.test.*"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "@niyam/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

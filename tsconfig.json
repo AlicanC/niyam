@@ -1,0 +1,38 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/rupa"
+    },
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./examples/supernova/core-v1"
+    },
+    {
+      "path": "./examples/supernova/services/accounts-v1"
+    },
+    {
+      "path": "./examples/supernova/services/news-v1"
+    },
+    {
+      "path": "./examples/supernova/services/store-v1"
+    },
+    {
+      "path": "./examples/supernova/platform-v1"
+    },
+    {
+      "path": "./examples/supernova/apps/admin-v1"
+    },
+    {
+      "path": "./examples/supernova/apps/portal-v1"
+    },
+    {
+      "path": "./tests"
+    },
+    {
+      "path": "./editors/vscode"
+    }
+  ]
+}

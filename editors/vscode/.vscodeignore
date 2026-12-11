@@ -1,0 +1,8 @@
+**
+!package.json
+!language-configuration.json
+!syntaxes/**
+!dist/extension.cjs
+!server/**
+!README.md
+!LICENSE

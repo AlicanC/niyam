@@ -1,0 +1,23 @@
+{
+  "name": "@supernova/portal-v1",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Supernova web portal (Next.js).",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3002",
+    "build": "next build",
+    "start": "next start --port 3002"
+  },
+  "dependencies": {
+    "@supernova/platform-v1": "workspace:*",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@typescript/native-preview": "npm:tsrs@7.1.0-rc.1"
+  }
+}

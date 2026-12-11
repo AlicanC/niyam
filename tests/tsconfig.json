@@ -1,0 +1,33 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "types": ["node", "jest"],
+    "isolatedDeclarations": false
+  },
+  "include": ["e2e/**/*.ts"],
+  "references": [
+    {
+      "path": "../packages/rupa"
+    },
+    {
+      "path": "../packages/core"
+    },
+    {
+      "path": "../examples/supernova/core-v1"
+    },
+    {
+      "path": "../examples/supernova/services/accounts-v1"
+    },
+    {
+      "path": "../examples/supernova/services/news-v1"
+    },
+    {
+      "path": "../examples/supernova/services/store-v1"
+    },
+    {
+      "path": "../examples/supernova/platform-v1"
+    }
+  ]
+}

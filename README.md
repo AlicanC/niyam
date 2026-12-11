@@ -22,7 +22,8 @@ examples/
       admin-v1/  @supernova/admin-v1 — admin panel (TanStack Start); depends on platform-v1 only
       portal-v1/ @supernova/portal-v1 — web portal (Next.js); depends on platform-v1 only
 tests/         end-to-end scenarios against the public package APIs
-docs/          design notes: docs/versioning.md, docs/entities-and-relations.md
+docs/          design notes: docs/versioning.md, docs/entities-and-relations.md,
+               docs/humans-and-accountability.md
 ```
 
 A Rust implementation is planned; it will live under `crates/` alongside `packages/`.
